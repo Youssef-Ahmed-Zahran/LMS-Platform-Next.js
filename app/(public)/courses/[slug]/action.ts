@@ -4,6 +4,7 @@ import { requireUser } from "@/app/data/user/require-user";
 import { prisma } from "@/lib/db";
 import { stripe } from "@/lib/stripe";
 import arcjet, { fixedWindow, request } from "@/lib/arcjet";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 // ── Arcjet: max 5 checkout attempts per 60 s per fingerprint ─────────────
@@ -93,14 +94,21 @@ export async function enrollInCourseAction(courseId: string, slug: string) {
   });
 
   // 7. Create Stripe Checkout Session ────────────────────────────────────
+  const headersList = await headers();
+  const host = headersList.get("x-forwarded-host") ?? headersList.get("host");
+  const proto =
+    headersList.get("x-forwarded-proto") ??
+    (host?.startsWith("localhost") || host?.startsWith("127.0.0.1") ? "http" : "https");
+
   const baseUrl = (
-    process.env.NEXT_PUBLIC_APP_URL ||
+    (host ? `${proto}://${host}` : null) ||
     process.env.BETTER_AUTH_URL ||
     (process.env.VERCEL_PROJECT_PRODUCTION_URL
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
       : process.env.VERCEL_URL
         ? `https://${process.env.VERCEL_URL}`
-        : "http://localhost:3000")
+        : process.env.NEXT_PUBLIC_APP_URL) ||
+    "http://localhost:3000"
   ).replace(/\/$/, "");
 
   // Use the pre-created Stripe Price attached to the course (set at course creation).
