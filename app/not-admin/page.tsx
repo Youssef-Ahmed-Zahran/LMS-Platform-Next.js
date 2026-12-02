@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ShieldAlert, ArrowLeft, Home, BookOpen } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,

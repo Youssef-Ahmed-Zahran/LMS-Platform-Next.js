@@ -25,7 +25,8 @@ const getCachedSession = cache(async () => {
  * const { session, userId } = result;
  * ```
  */
-export async function requireAdmin(_req?: Request) {
+export async function requireAdmin(req?: Request) {
+  void req;
   try {
     const session = await getCachedSession();
 

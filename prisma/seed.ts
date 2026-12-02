@@ -1,4 +1,4 @@
-import { PrismaClient } from "../lib/generated/prisma/client.ts";
+import { PrismaClient } from "../lib/generated/prisma/client";
 import { PrismaNeon } from "@prisma/adapter-neon";
 import { neonConfig } from "@neondatabase/serverless";
 import Stripe from "stripe";

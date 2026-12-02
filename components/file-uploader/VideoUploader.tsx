@@ -340,7 +340,7 @@ export function VideoUploader({
         }
       }
     },
-    [onChange, uploadPartWithRetry],
+    [onChange, previewUrl, uploadPartWithRetry],
   );
 
   const handleCancelUpload = () => {

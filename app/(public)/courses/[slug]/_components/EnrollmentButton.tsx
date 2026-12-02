@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { CreditCard, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -19,6 +20,7 @@ export function EnrollmentButton({
   price,
   isEnrolled,
 }: EnrollmentButtonProps) {
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [isRedirecting, setIsRedirecting] = useState(false);
 
@@ -30,7 +32,7 @@ export function EnrollmentButton({
 
   function handleEnroll() {
     if (isEnrolled) {
-      window.location.href = `/dashboard/courses/${slug}`;
+      router.push(`/dashboard/courses/${slug}`);
       return;
     }
 
