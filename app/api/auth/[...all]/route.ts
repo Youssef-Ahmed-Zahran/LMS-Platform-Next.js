@@ -98,7 +98,10 @@ export const POST = async (req: NextRequest) => {
 
   if (decision.isDenied()) {
     if (decision.reason.isRateLimit()) {
-      return new Response(null, { status: 429 });
+      return Response.json(
+        { message: "Too many requests. Please wait a moment and try again." },
+        { status: 429 }
+      );
     } else if (decision.reason.isEmail()) {
       let message: string;
 
@@ -117,7 +120,10 @@ export const POST = async (req: NextRequest) => {
 
       return Response.json({ message }, { status: 400 });
     } else {
-      return new Response(null, { status: 403 });
+      return Response.json(
+        { message: "Request blocked by security policy." },
+        { status: 403 }
+      );
     }
   }
 
