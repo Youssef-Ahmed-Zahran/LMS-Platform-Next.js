@@ -5,6 +5,12 @@ import { ApiResponse } from "@/types";
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
+import { cache } from "react";
+
+const getCachedSession = cache(async () => {
+  const reqHeaders = await headers();
+  return auth.api.getSession({ headers: reqHeaders });
+});
 
 /**
  * Shared admin guard for API route handlers (e.g. S3 upload & delete).
@@ -20,9 +26,8 @@ import { unstable_rethrow } from "next/navigation";
  * ```
  */
 export async function requireAdmin(_req?: Request) {
-  const reqHeaders = await headers();
   try {
-    const session = await auth.api.getSession({ headers: reqHeaders });
+    const session = await getCachedSession();
 
     // ── Not authenticated ───────────────────────────────────────────────────
     if (!session?.user?.id) {
@@ -79,9 +84,8 @@ export type RequireAdminActionResult =
  * ```
  */
 export async function requireAdminAction(): Promise<RequireAdminActionResult> {
-  const reqHeaders = await headers();
   try {
-    const session = await auth.api.getSession({ headers: reqHeaders });
+    const session = await getCachedSession();
 
     if (!session?.user?.id) {
       return {
@@ -128,9 +132,8 @@ export async function requireAdminAction(): Promise<RequireAdminActionResult> {
  * Safe to call from Server Components and layouts.
  */
 export async function isAdminSession(): Promise<boolean> {
-  const reqHeaders = await headers();
   try {
-    const session = await auth.api.getSession({ headers: reqHeaders });
+    const session = await getCachedSession();
     return session?.user?.role === "admin";
   } catch (error) {
     unstable_rethrow(error);

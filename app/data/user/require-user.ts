@@ -3,6 +3,7 @@ import "server-only";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 
 /**
  * requireUser — Server-side session guard.
@@ -11,7 +12,7 @@ import { redirect } from "next/navigation";
  * Use at the top of any Server Action or Server Component that
  * needs a confirmed identity.
  */
-export async function requireUser() {
+export const requireUser = cache(async () => {
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -21,4 +22,4 @@ export async function requireUser() {
   }
 
   return session.user;
-}
+});
