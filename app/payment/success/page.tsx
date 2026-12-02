@@ -1,54 +1,54 @@
-"use client";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { stripe } from "@/lib/stripe";
+import { prisma } from "@/lib/db";
+import { PaymentSuccessClient } from "./_components/PaymentSuccessClient";
 
-import { useEffect } from "react";
-import Link from "next/link";
-import { CheckCircle2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useConfetti } from "@/hooks/use-confetti";
+interface PaymentSuccessPageProps {
+  searchParams: Promise<{ session_id?: string }>;
+}
 
-export default function PaymentSuccessPage() {
-  const { triggerConfetti } = useConfetti();
+async function verifyAndActivateEnrollment(sessionId: string | undefined) {
+  if (!sessionId) return;
 
-  useEffect(() => {
-    triggerConfetti();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  try {
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
 
+    if (session.payment_status !== "paid") return;
+
+    const { enrollmentId } = session.metadata ?? {};
+    if (!enrollmentId) return;
+
+    await prisma.enrollment.updateMany({
+      where: {
+        id: enrollmentId,
+        status: "PENDING",
+      },
+      data: {
+        status: "ACTIVE",
+      },
+    });
+  } catch (err) {
+    console.error("[PaymentSuccess] Failed to verify Stripe session:", err);
+  }
+}
+
+async function PaymentSuccessContent({
+  searchParams,
+}: PaymentSuccessPageProps) {
+  await connection();
+  const { session_id } = await searchParams;
+  await verifyAndActivateEnrollment(session_id);
+
+  return <PaymentSuccessClient />;
+}
+
+export default function PaymentSuccessPage({
+  searchParams,
+}: PaymentSuccessPageProps) {
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center gap-6 px-4 text-center">
-      <div className="flex flex-col items-center gap-4">
-        <div className="rounded-full bg-green-100 p-4 dark:bg-green-900/30">
-          <CheckCircle2 className="size-12 text-green-600 dark:text-green-400" />
-        </div>
-
-        <div className="space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight">
-            Payment Successful 🎉
-          </h1>
-          <p className="text-muted-foreground max-w-sm">
-            You&apos;re now enrolled! Your course access has been activated.
-            Start learning right away.
-          </p>
-        </div>
-      </div>
-
-      <div className="flex flex-col sm:flex-row gap-3">
-        <Button
-          size="lg"
-          nativeButton={false}
-          render={<Link href="/dashboard/courses" />}
-        >
-          Go to My Courses
-        </Button>
-        <Button
-          size="lg"
-          variant="outline"
-          nativeButton={false}
-          render={<Link href="/courses" />}
-        >
-          Browse More Courses
-        </Button>
-      </div>
-    </main>
+    <Suspense fallback={<PaymentSuccessClient />}>
+      <PaymentSuccessContent searchParams={searchParams} />
+    </Suspense>
   );
 }
