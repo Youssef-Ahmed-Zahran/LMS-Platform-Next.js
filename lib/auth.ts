@@ -27,6 +27,12 @@ export const auth = betterAuth({
             ipAddressHeaders: ["x-vercel-forwarded-for", "x-forwarded-for", "x-real-ip"],
         },
     },
+    trustedOrigins: [
+        "https://lms-platform-next-js.vercel.app",
+        ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : []),
+        ...(env.NEXT_PUBLIC_APP_URL ? [env.NEXT_PUBLIC_APP_URL] : []),
+        "http://localhost:3000",
+    ],
     plugins: [
         emailOTP({
             rateLimit: {
