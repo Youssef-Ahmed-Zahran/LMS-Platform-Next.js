@@ -22,9 +22,17 @@ export const auth = betterAuth({
             clientSecret: env.GITHUB_CLIENT_SECRET,
         },
     },
-    
+    advanced: {
+        ipAddress: {
+            ipAddressHeaders: ["x-vercel-forwarded-for", "x-forwarded-for", "x-real-ip"],
+        },
+    },
     plugins: [
-        emailOTP({ 
+        emailOTP({
+            rateLimit: {
+                window: 60,
+                max: 10,
+            },
             async sendVerificationOTP({ email, otp }) {
                 const { error } = await resend.emails.send({
                     from: 'LMS <onboarding@resend.dev>',
