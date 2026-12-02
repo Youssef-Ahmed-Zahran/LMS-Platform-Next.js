@@ -93,7 +93,15 @@ export async function enrollInCourseAction(courseId: string, slug: string) {
   });
 
   // 7. Create Stripe Checkout Session ────────────────────────────────────
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  const baseUrl = (
+    process.env.NEXT_PUBLIC_APP_URL ||
+    process.env.BETTER_AUTH_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : process.env.VERCEL_URL
+        ? `https://${process.env.VERCEL_URL}`
+        : "http://localhost:3000")
+  ).replace(/\/$/, "");
 
   // Use the pre-created Stripe Price attached to the course (set at course creation).
   // Fall back to price_data only if stripePriceId is somehow missing (e.g. legacy rows).
