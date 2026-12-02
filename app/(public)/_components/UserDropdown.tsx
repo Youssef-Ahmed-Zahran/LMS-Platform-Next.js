@@ -108,7 +108,10 @@ export function UserDropdown({
 
           <DropdownMenuItem
             render={
-              <Link href="/courses" className="flex items-center w-full" />
+              <Link
+                href="/dashboard/courses"
+                className="flex items-center w-full"
+              />
             }
           >
             <BookOpen className="mr-2 size-4" />
