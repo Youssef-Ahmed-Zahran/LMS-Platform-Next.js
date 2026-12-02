@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { headers } from "next/headers";
 import Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
@@ -69,6 +70,8 @@ export async function POST(req: NextRequest) {
           where: { id: enrollmentId },
           data: { status: "ACTIVE" },
         });
+
+        revalidateTag(`enrolled-courses:${userId}`, "max");
 
         console.log(
           `[Stripe Webhook] Enrollment activated: ${enrollmentId} (user=${userId}, course=${courseId})`,
