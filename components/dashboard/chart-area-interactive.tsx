@@ -102,7 +102,7 @@ export function ChartAreaInteractive({ data }: ChartAreaInteractiveProps) {
     () => buildRangeSeries(data, timeRange),
     [data, timeRange],
   );
-  const total = totalFor(filteredData);
+  const total = React.useMemo(() => totalFor(filteredData), [filteredData]);
 
   const rangeLabel: Record<TimeRange, string> = {
     "7d": "last 7 days",
