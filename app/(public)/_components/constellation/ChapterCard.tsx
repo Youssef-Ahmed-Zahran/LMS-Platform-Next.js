@@ -251,7 +251,7 @@ export function ChapterCard({
     state.gl.capabilities.getMaxAnisotropy(),
   );
 
-  // One single CanvasTexture per card (re-painted only on state change to minimize mobile VRAM)
+  // One single crisp CanvasTexture per card (no mipmap blur on billboarded mobile cards)
   const { texture, dprScale } = useMemo(() => {
     const scale = 1.5;
     const el = document.createElement("canvas");
@@ -261,6 +261,9 @@ export function ChapterCard({
 
     const tex = new THREE.CanvasTexture(el);
     tex.colorSpace = THREE.SRGBColorSpace;
+    tex.generateMipmaps = false;
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
     tex.anisotropy = Math.min(4, Math.max(1, maxAnisotropy));
     tex.needsUpdate = true;
 

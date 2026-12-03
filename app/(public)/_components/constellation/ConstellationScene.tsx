@@ -61,7 +61,7 @@ export default function ConstellationScene({
 
   return (
     <Canvas
-      dpr={isMobile ? 1 : [1, 1.5]}
+      dpr={[1, 1.5]}
       camera={{
         fov: 58,
         near: 0.1,
@@ -69,7 +69,7 @@ export default function ConstellationScene({
         position: [0, 5.8, 0],
       }}
       gl={{
-        antialias: !isMobile,
+        antialias: true,
         alpha: false,
         powerPreference: "high-performance",
       }}

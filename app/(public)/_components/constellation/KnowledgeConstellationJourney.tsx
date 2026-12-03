@@ -112,9 +112,11 @@ export function KnowledgeConstellationJourney() {
     updateScrollProgress();
     window.addEventListener("scroll", updateScrollProgress, { passive: true });
     window.addEventListener("resize", handleResize, { passive: true });
+    window.visualViewport?.addEventListener("resize", handleResize);
     return () => {
       window.removeEventListener("scroll", updateScrollProgress);
       window.removeEventListener("resize", handleResize);
+      window.visualViewport?.removeEventListener("resize", handleResize);
     };
   }, [wrapperHeightVh]);
 

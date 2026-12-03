@@ -73,14 +73,19 @@ export function CameraRig({
     const prevCur = runtimeRef.current.cur;
     const targetP = clamp(targetProgressRef.current, 0, 1);
 
+    const cam = state.camera as THREE.PerspectiveCamera;
+    const aspect = cam.aspect || 1;
+    const isNarrow = aspect < 0.9;
+
     let cur: number;
     if (reducedMotion || !initializedRef.current) {
       cur = targetP;
     } else {
-      const follow = 1 - Math.exp(-5.2 * dt);
+      // Snappy damping so touch scrolling feels immediate with zero sluggish lag
+      const followRate = isNarrow ? 14 : 9.5;
+      const follow = 1 - Math.exp(-followRate * dt);
       let nextCur = prevCur + (targetP - prevCur) * follow;
-      // Limit cruise speed so fast scroll flicks glide through planets calmly
-      const maxDelta = 0.42 * dt;
+      const maxDelta = (isNarrow ? 2.2 : 1.4) * dt;
       const diff = nextCur - prevCur;
       if (Math.abs(diff) > maxDelta) {
         nextCur = prevCur + Math.sign(diff) * maxDelta;
@@ -131,12 +136,7 @@ export function CameraRig({
       onUiSync(bestIdx, cur, litCount, totalLessons);
     }
 
-    const cam = state.camera as THREE.PerspectiveCamera;
-    const aspect = cam.aspect || 1;
-    const isNarrow = aspect < 0.9;
-    const orbitRadius = isNarrow
-      ? ORBIT_RADIUS / Math.max(0.56, Math.sqrt(aspect))
-      : ORBIT_RADIUS;
+    const orbitRadius = isNarrow ? 11.8 : ORBIT_RADIUS;
 
     // Base spline position and look-ahead
     curve.getPointAt(clamp(u, 0, 1), vecs.basePos);
@@ -159,18 +159,18 @@ export function CameraRig({
       }
 
       const dir = activeStation.index % 2 ? 1 : -1;
-      const angle = clamp((u - (ui - 0.055)) / 0.11, 0, 1) * 1.35;
+      const angle = clamp((u - (ui - 0.055)) / 0.11, 0, 1) * 1.15;
 
       vecs.orbitPos
         .copy(vecs.stationPos)
         .addScaledVector(vecs.tangentUi, -orbitRadius * Math.cos(angle))
         .addScaledVector(vecs.right, dir * orbitRadius * Math.sin(angle));
-      vecs.orbitPos.y += isNarrow ? 1.25 : 1.8;
+      vecs.orbitPos.y += isNarrow ? 1.1 : 1.8;
 
       vecs.camTargetPos.lerpVectors(vecs.basePos, vecs.orbitPos, activeW);
       vecs.lookTarget.set(
         vecs.stationPos.x,
-        vecs.stationPos.y + (isNarrow ? 0.9 : 1.45),
+        vecs.stationPos.y + (isNarrow ? 0.85 : 1.45),
         vecs.stationPos.z,
       );
       vecs.lookTarget.lerpVectors(vecs.baseLook, vecs.lookTarget, activeW);
@@ -179,12 +179,12 @@ export function CameraRig({
       vecs.lookTarget.copy(vecs.baseLook);
     }
 
-    // Fast-locked look target (frame-rate independent, no whip-lag)
+    // Fast-locked look target (no whip-lag)
     if (!initializedRef.current || reducedMotion) {
       lookRef.current.copy(vecs.lookTarget);
       initializedRef.current = true;
     } else {
-      lookRef.current.lerp(vecs.lookTarget, 1 - Math.exp(-14 * dt));
+      lookRef.current.lerp(vecs.lookTarget, 1 - Math.exp(-20 * dt));
     }
 
     // Subtle mouse parallax (±0.32 x, ±0.20 y) on wide viewports when reducedMotion is false
