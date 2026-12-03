@@ -56,7 +56,10 @@ interface AdminCourseCardProps {
   priority?: boolean;
 }
 
-export function AdminCourseCard({ course, priority = false }: AdminCourseCardProps) {
+export function AdminCourseCard({
+  course,
+  priority = false,
+}: AdminCourseCardProps) {
   const [isPending, startTransition] = useTransition();
   const [alertOpen, setAlertOpen] = useState(false);
 
@@ -120,6 +123,7 @@ export function AdminCourseCard({ course, priority = false }: AdminCourseCardPro
                   render={
                     <Link
                       href={`/admin/courses/${course.id}/edit`}
+                      prefetch={true}
                       className="flex items-center gap-2"
                     />
                   }

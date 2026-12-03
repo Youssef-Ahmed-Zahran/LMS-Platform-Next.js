@@ -44,6 +44,7 @@ async function RecentCoursesSection() {
         </div>
         <Link
           href="/admin/courses"
+          prefetch={true}
           className={buttonVariants({ variant: "outline", size: "sm" })}
         >
           View All Courses

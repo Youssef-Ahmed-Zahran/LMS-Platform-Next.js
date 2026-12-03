@@ -66,6 +66,7 @@ async function EditCourseContent({
       {/* ── Back button ── */}
       <Link
         href="/admin/courses"
+        prefetch={true}
         className={
           buttonVariants({ variant: "outline", size: "sm" }) + " self-start"
         }

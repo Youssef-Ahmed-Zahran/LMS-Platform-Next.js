@@ -30,6 +30,7 @@ export function NavMain({
             >
               <Link
                 href="/admin/courses/create"
+                prefetch={true}
                 className="flex items-center gap-2"
               >
                 <CirclePlusIcon />
@@ -42,7 +43,11 @@ export function NavMain({
           {items.map((item) => (
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton tooltip={item.title}>
-                <Link href={item.url} className="flex items-center gap-2">
+                <Link
+                  href={item.url}
+                  prefetch={true}
+                  className="flex items-center gap-2"
+                >
                   {item.icon}
                   <span>{item.title}</span>
                 </Link>
