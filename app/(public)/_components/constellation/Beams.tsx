@@ -18,7 +18,6 @@ interface BeamsProps {
   reducedMotion: boolean;
 }
 
-const TUBULAR_SEGMENTS = 260;
 const RADIAL_SEGMENTS = 8;
 
 export function Beams({
@@ -27,7 +26,8 @@ export function Beams({
   isMobile,
   reducedMotion,
 }: BeamsProps) {
-  const pulseCount = isMobile ? 30 : 70;
+  const tubularSegments = isMobile ? 140 : 260;
+  const pulseCount = isMobile ? 18 : 70;
   const litMeshRef = useRef<THREE.Mesh>(null);
   const glowMeshRef = useRef<THREE.Mesh>(null);
   const pulsePointsRef = useRef<THREE.Points>(null);
@@ -41,21 +41,21 @@ export function Beams({
   } = useMemo(() => {
     const baseGeo = new THREE.TubeGeometry(
       curve,
-      TUBULAR_SEGMENTS,
+      tubularSegments,
       0.04,
       RADIAL_SEGMENTS,
       false,
     );
     const litGeo = new THREE.TubeGeometry(
       curve,
-      TUBULAR_SEGMENTS,
+      tubularSegments,
       0.05,
       RADIAL_SEGMENTS,
       false,
     );
     const glowGeo = new THREE.TubeGeometry(
       curve,
-      TUBULAR_SEGMENTS,
+      tubularSegments,
       0.16,
       RADIAL_SEGMENTS,
       false,
@@ -74,7 +74,7 @@ export function Beams({
       pulseGeometry: pGeo,
       pulseTexture: softDot,
     };
-  }, [curve, pulseCount]);
+  }, [curve, pulseCount, tubularSegments]);
 
   const tempPoint = useMemo(() => new THREE.Vector3(), []);
 
@@ -82,7 +82,7 @@ export function Beams({
     const u = clamp(runtimeRef.current.u, 0, 1);
     const segs = Math.max(
       0,
-      Math.min(TUBULAR_SEGMENTS, Math.floor(u * TUBULAR_SEGMENTS)),
+      Math.min(tubularSegments, Math.floor(u * tubularSegments)),
     );
     const indexCount = segs * RADIAL_SEGMENTS * 6;
 

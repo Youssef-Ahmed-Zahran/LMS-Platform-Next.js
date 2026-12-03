@@ -25,9 +25,9 @@ interface NebulaSpec {
 }
 
 export function Stars({ curve, isMobile }: StarsProps) {
-  const starCount = isMobile ? 700 : 1700;
-  const bokehCount = 160;
-  const nebulaCount = isMobile ? 6 : 14;
+  const starCount = isMobile ? 480 : 1700;
+  const bokehCount = isMobile ? 60 : 160;
+  const nebulaCount = isMobile ? 4 : 14;
 
   const { starTexture, nebulaTexture, starGeometry, bokehGeometry, nebulae } =
     useMemo(() => {
@@ -101,8 +101,8 @@ export function Stars({ curve, isMobile }: StarsProps) {
             pathPt.y + verticalOffset,
             pathPt.z + side.z * dir * lateralDist,
           ],
-          scale: 50 + rng() * 40,
-          opacity: 0.1 + rng() * 0.08,
+          scale: isMobile ? 34 + rng() * 18 : 50 + rng() * 40,
+          opacity: isMobile ? 0.08 + rng() * 0.05 : 0.1 + rng() * 0.08,
           color: i % 3 === 2 ? NEBULA_OLIVE_HEX : NEBULA_TEAL_HEX,
         });
       }
@@ -114,7 +114,7 @@ export function Stars({ curve, isMobile }: StarsProps) {
         bokehGeometry: bGeo,
         nebulae: nebulaList,
       };
-    }, [curve, starCount, nebulaCount]);
+    }, [curve, starCount, bokehCount, nebulaCount, isMobile]);
 
   return (
     <group>
