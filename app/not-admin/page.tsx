@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ShieldAlert, ArrowLeft, Home, BookOpen } from "lucide-react";
+import { AmbientBackdrop } from "@/components/ui/ambient-backdrop";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -12,19 +13,20 @@ import {
 } from "@/components/ui/card";
 
 export const metadata = {
-  title: "Access Denied | LMS Platform",
+  title: "Access Denied | LMS.Studio",
   description: "You do not have administrative permissions to view this page.",
 };
 
 export default function NotAdminPage() {
   return (
-    <main className="relative flex min-h-svh flex-col items-center justify-center p-4 bg-muted/30">
+    <main className="relative flex min-h-svh flex-col items-center justify-center p-4">
+      <AmbientBackdrop />
       <Link
         href="/"
         className={buttonVariants({
           variant: "outline",
           size: "sm",
-          className: "absolute left-4 top-4 gap-2",
+          className: "absolute left-4 top-4 gap-2 rounded-xl glass-surface",
         })}
       >
         <ArrowLeft className="size-4" />
@@ -32,12 +34,17 @@ export default function NotAdminPage() {
       </Link>
 
       <div className="flex w-full max-w-md flex-col gap-6">
-        <Link href="/" className="flex items-center gap-2 self-center font-semibold">
-          <Image src="/logo.png" alt="LMS Logo" width={36} height={36} className="size-9" />
-          <span>LMS Platform</span>
+        <Link
+          href="/"
+          className="flex items-center gap-2.5 self-center font-display font-bold text-lg"
+        >
+          <Image src="/logo.png" alt="LMS Logo" width={36} height={36} className="size-8" />
+          <span>
+            LMS<span className="text-primary">.</span>Studio
+          </span>
         </Link>
 
-        <Card className="border-border/60 shadow-lg">
+        <Card className="glass-surface rounded-2xl border-border/80 shadow-xl">
           <CardHeader className="text-center pb-4">
             <div className="mx-auto mb-3 flex size-14 items-center justify-center rounded-full bg-destructive/10 text-destructive ring-8 ring-destructive/5">
               <ShieldAlert className="size-7" />

@@ -68,18 +68,20 @@ export default function LoginForm() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-xl">Welcome back</CardTitle>
-        <CardDescription className="text-center">
-          Login to access your courses and track your progress.
+    <Card className="glass-surface rounded-2xl border-border/80 shadow-xl">
+      <CardHeader className="text-center space-y-1.5 pb-4">
+        <CardTitle className="font-display text-2xl font-bold tracking-tight">
+          Welcome back
+        </CardTitle>
+        <CardDescription>
+          Sign in to access your courses and track your progress.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <Button
           onClick={signinWithGithub}
           disabled={githubPending || emailPending}
-          className="w-full"
+          className="w-full h-11 rounded-xl font-medium"
           variant="outline"
         >
           {githubPending ? (

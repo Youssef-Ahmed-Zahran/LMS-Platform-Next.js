@@ -60,9 +60,11 @@ function VerifyRequestContent() {
   }
 
   return (
-    <Card className="mx-auto w-full">
-      <CardHeader className="text-center">
-        <CardTitle className="text-xl">Please check your email</CardTitle>
+    <Card className="mx-auto w-full glass-surface rounded-2xl border-border/80 shadow-xl">
+      <CardHeader className="text-center space-y-1.5">
+        <CardTitle className="font-display text-2xl font-bold tracking-tight">
+          Please check your email
+        </CardTitle>
         <CardDescription>
           We have sent a verification email code to{" "}
           <span className="font-medium text-foreground">
