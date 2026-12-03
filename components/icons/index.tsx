@@ -1,5 +1,34 @@
 import * as React from "react";
 
+export function BrandLogo(props: React.ComponentProps<"svg">) {
+  return (
+    <svg
+      role="img"
+      aria-label="LMS.Studio mark"
+      viewBox="0 0 36 36"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+    >
+      <rect
+        x="1.5"
+        y="1.5"
+        width="33"
+        height="33"
+        rx="9"
+        fill="#132628"
+        stroke="rgba(237, 230, 214, 0.16)"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M11 24.5V12.5C11 11.9477 11.4477 11.5 12 11.5H14.5C15.0523 11.5 15.5 11.9477 15.5 12.5V21.5H23.5C24.0523 21.5 24.5 21.9477 24.5 22.5V24.5C24.5 25.0523 24.0523 25.5 23.5 25.5H12C11.4477 25.5 11 25.0523 11 24.5Z"
+        fill="#EDE6D6"
+      />
+      <circle cx="22.5" cy="13.5" r="2.75" fill="#C4F25E" />
+    </svg>
+  );
+}
+
 export function GitHubIcon(props: React.ComponentProps<"svg">) {
   return (
     <svg
