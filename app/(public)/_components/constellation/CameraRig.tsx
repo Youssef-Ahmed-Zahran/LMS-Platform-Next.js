@@ -131,6 +131,13 @@ export function CameraRig({
       onUiSync(bestIdx, cur, litCount, totalLessons);
     }
 
+    const cam = state.camera as THREE.PerspectiveCamera;
+    const aspect = cam.aspect || 1;
+    const isNarrow = aspect < 0.9;
+    const orbitRadius = isNarrow
+      ? ORBIT_RADIUS / Math.max(0.56, Math.sqrt(aspect))
+      : ORBIT_RADIUS;
+
     // Base spline position and look-ahead
     curve.getPointAt(clamp(u, 0, 1), vecs.basePos);
     vecs.basePos.y += 0.85;
@@ -156,14 +163,14 @@ export function CameraRig({
 
       vecs.orbitPos
         .copy(vecs.stationPos)
-        .addScaledVector(vecs.tangentUi, -ORBIT_RADIUS * Math.cos(angle))
-        .addScaledVector(vecs.right, dir * ORBIT_RADIUS * Math.sin(angle));
-      vecs.orbitPos.y += 1.8;
+        .addScaledVector(vecs.tangentUi, -orbitRadius * Math.cos(angle))
+        .addScaledVector(vecs.right, dir * orbitRadius * Math.sin(angle));
+      vecs.orbitPos.y += isNarrow ? 1.25 : 1.8;
 
       vecs.camTargetPos.lerpVectors(vecs.basePos, vecs.orbitPos, activeW);
       vecs.lookTarget.set(
         vecs.stationPos.x,
-        vecs.stationPos.y + 1.45,
+        vecs.stationPos.y + (isNarrow ? 0.9 : 1.45),
         vecs.stationPos.z,
       );
       vecs.lookTarget.lerpVectors(vecs.baseLook, vecs.lookTarget, activeW);
@@ -180,8 +187,8 @@ export function CameraRig({
       lookRef.current.lerp(vecs.lookTarget, 1 - Math.exp(-14 * dt));
     }
 
-    // Subtle mouse parallax (±0.32 x, ±0.20 y) disabled under reducedMotion
-    if (!reducedMotion) {
+    // Subtle mouse parallax (±0.32 x, ±0.20 y) on wide viewports when reducedMotion is false
+    if (!reducedMotion && !isNarrow) {
       const mouseDamp = 1 - Math.exp(-6 * dt);
       mouseSmoothedRef.current.x +=
         (mouseNdcRef.current.x - mouseSmoothedRef.current.x) * mouseDamp;
@@ -206,7 +213,6 @@ export function CameraRig({
       }
     }
 
-    const cam = state.camera as THREE.PerspectiveCamera;
     cam.position.copy(vecs.camTargetPos);
     cam.lookAt(lookRef.current);
 

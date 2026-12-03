@@ -32,11 +32,18 @@ export function KnowledgeConstellationJourney() {
     }));
   }, [planets]);
 
-  const wrapperHeightVh = Math.max(600, 155 * planets.length);
+  const [isMobile, setIsMobile] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [contextLost, setContextLost] = useState(false);
+
+  const wrapperHeightVh = isMobile
+    ? Math.max(480, 115 * planets.length)
+    : Math.max(600, 155 * planets.length);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
   const headlineRef = useRef<HTMLDivElement>(null);
   const progressFillRef = useRef<HTMLDivElement>(null);
+  const scrollableHeightRef = useRef(1);
 
   const targetProgressRef = useRef(0);
   const mouseNdcRef = useRef({ x: 0, y: 0 });
@@ -48,10 +55,6 @@ export function KnowledgeConstellationJourney() {
     activeTotalLessons: planets[0]?.lessons.length ?? 0,
     weights: new Array(planets.length).fill(0),
   });
-
-  const [isMobile, setIsMobile] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const [contextLost, setContextLost] = useState(false);
 
   const [hudState, setHudState] = useState(() => ({
     activeIndex: 0,
@@ -78,24 +81,42 @@ export function KnowledgeConstellationJourney() {
     };
   }, []);
 
-  // Native scroll listener driving normalized progress p = clamp(-rect.top / (wrapperHeight - innerHeight), 0, 1)
+  // Native scroll listener driving normalized progress without layout thrashing
   useEffect(() => {
+    const measureScrollable = () => {
+      const el = wrapperRef.current;
+      if (!el) return;
+      scrollableHeightRef.current = Math.max(
+        1,
+        el.offsetHeight - window.innerHeight,
+      );
+    };
+
     const updateScrollProgress = () => {
       const el = wrapperRef.current;
       if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
-      targetProgressRef.current = clamp(-rect.top / scrollable, 0, 1);
+      const top = el.getBoundingClientRect().top;
+      targetProgressRef.current = clamp(
+        -top / scrollableHeightRef.current,
+        0,
+        1,
+      );
     };
 
+    const handleResize = () => {
+      measureScrollable();
+      updateScrollProgress();
+    };
+
+    measureScrollable();
     updateScrollProgress();
     window.addEventListener("scroll", updateScrollProgress, { passive: true });
-    window.addEventListener("resize", updateScrollProgress, { passive: true });
+    window.addEventListener("resize", handleResize, { passive: true });
     return () => {
       window.removeEventListener("scroll", updateScrollProgress);
-      window.removeEventListener("resize", updateScrollProgress);
+      window.removeEventListener("resize", handleResize);
     };
-  }, []);
+  }, [wrapperHeightVh]);
 
   // Mouse parallax tracking on desktop when reducedMotion is false
   useEffect(() => {
@@ -187,10 +208,10 @@ export function KnowledgeConstellationJourney() {
       <section
         aria-label="LMS.Studio Knowledge Constellation 3D Showcase"
         ref={wrapperRef}
-        className="relative mt-10 w-screen ml-[calc(50%-50vw)] bg-[#07100F]"
+        className="relative mt-8 sm:mt-10 left-1/2 -translate-x-1/2 w-screen bg-[#07100F]"
         style={{ height: `${wrapperHeightVh}vh` }}
       >
-        <div className="sticky top-0 h-screen w-full overflow-hidden">
+        <div className="sticky top-0 h-[100dvh] w-full overflow-hidden">
           <ConstellationScene
             stations={stations}
             targetProgressRef={targetProgressRef}
