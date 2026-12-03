@@ -31,19 +31,19 @@ export function CourseCurriculum({ chapters }: CourseCurriculumProps) {
         <Collapsible
           key={chapter.id}
           defaultOpen={chapterIndex === 0}
-          className="rounded-lg border bg-card"
+          className="rounded-2xl border border-border/80 bg-card/85 backdrop-blur-sm card-3d-surface overflow-hidden"
         >
-          <CollapsibleTrigger className="flex w-full items-center justify-between p-4 text-left font-medium hover:bg-muted/50 transition-colors rounded-lg group">
-            <div className="flex items-center gap-3">
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
-                {chapterIndex + 1}
+          <CollapsibleTrigger className="flex w-full items-center justify-between p-4 sm:p-5 text-left font-medium hover:bg-accent/40 transition-colors group">
+            <div className="flex items-center gap-3.5">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary/12 border border-primary/20 font-mono text-xs font-bold text-primary">
+                {String(chapterIndex + 1).padStart(2, "0")}
               </span>
-              <span className="text-sm md:text-base font-semibold">
+              <span className="font-display text-sm md:text-base font-semibold">
                 {chapter.title}
               </span>
             </div>
-            <div className="flex items-center gap-2">
-              <Badge variant="secondary" className="text-xs">
+            <div className="flex items-center gap-2.5">
+              <Badge variant="secondary" className="rounded-lg font-mono text-[11px]">
                 {chapter.lessons.length}{" "}
                 {chapter.lessons.length === 1 ? "Lesson" : "Lessons"}
               </Badge>

@@ -15,6 +15,7 @@ import {
   GraduationCap,
   ShieldCheck,
 } from "lucide-react";
+import { SpatialTiltCard } from "@/components/ui/spatial-tilt-card";
 import { EnrollmentButton } from "./EnrollmentButton";
 
 interface CourseEnrollCardProps {
@@ -51,22 +52,27 @@ export function CourseEnrollCard({
   const formattedPrice = price === 0 ? "Free" : `$${price.toFixed(2)}`;
 
   return (
-    <Card className="sticky top-24 border shadow-md">
-      <CardHeader className="pb-4">
-        <div className="flex items-baseline justify-between gap-2">
-          <span className="text-3xl font-bold tracking-tight">
-            {formattedPrice}
-          </span>
-          {isEnrolled && (
-            <Badge variant="secondary" className="capitalize">
-              Enrolled
-            </Badge>
-          )}
-        </div>
-        <p className="text-xs text-muted-foreground">
-          Full lifetime access · Certificate of completion
-        </p>
-      </CardHeader>
+    <div className="sticky top-24">
+      <SpatialTiltCard maxTilt={3} className="rounded-2xl">
+        <Card className="glass-surface rounded-2xl border-border/80 shadow-xl">
+          <CardHeader className="pb-4">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-display text-3xl font-bold tracking-tight">
+                {formattedPrice}
+              </span>
+              {isEnrolled && (
+                <Badge
+                  variant="secondary"
+                  className="capitalize rounded-lg bg-primary/12 text-primary border border-primary/20"
+                >
+                  Enrolled
+                </Badge>
+              )}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Full lifetime access · Certificate of completion
+            </p>
+          </CardHeader>
 
       <CardContent className="space-y-4">
         <EnrollmentButton
@@ -114,6 +120,8 @@ export function CourseEnrollCard({
           ? `You are enrolled in "${title}"`
           : "Secure checkout powered by Stripe"}
       </CardFooter>
-    </Card>
+        </Card>
+      </SpatialTiltCard>
+    </div>
   );
 }

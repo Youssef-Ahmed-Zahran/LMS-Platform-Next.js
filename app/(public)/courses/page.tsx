@@ -66,22 +66,31 @@ async function CoursesList() {
 // ── Page ─────────────────────────────────────────────────────────────────────
 export default function PublicCoursesPage() {
   return (
-    <main className="container mx-auto px-4 py-10 md:py-16 max-w-7xl">
+    <div className="py-10 md:py-14 space-y-10">
       {/* Header */}
-      <div className="mb-10 max-w-2xl">
-        <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
-          All Courses
-        </h1>
-        <p className="mt-3 text-muted-foreground text-base leading-relaxed">
-          Explore our library of expert-led courses and start learning at your
-          own pace.
-        </p>
+      <div className="relative rounded-3xl border border-border/80 bg-card/60 backdrop-blur-md p-7 sm:p-10 overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-primary/12 blur-3xl"
+        />
+        <div className="relative max-w-2xl space-y-3">
+          <span className="inline-flex items-center rounded-full border border-primary/25 bg-primary/10 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-primary">
+            Course Catalog
+          </span>
+          <h1 className="font-display text-3xl md:text-4xl font-bold tracking-tight">
+            Explore All Courses
+          </h1>
+          <p className="text-muted-foreground text-base leading-relaxed">
+            Curated, hands-on courses built to take you from fundamentals to
+            production mastery at your own pace.
+          </p>
+        </div>
       </div>
 
       {/* Grid with Suspense + Skeleton */}
       <Suspense fallback={<CoursesGridSkeleton />}>
         <CoursesList />
       </Suspense>
-    </main>
+    </div>
   );
 }
