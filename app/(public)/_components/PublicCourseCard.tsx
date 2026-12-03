@@ -29,7 +29,11 @@ export function PublicCourseCard({
     levelConfig.BEGINNER;
 
   return (
-    <Link href={`/courses/${course.slug}`} className="group block h-full">
+    <Link
+      href={`/courses/${course.slug}`}
+      prefetch={true}
+      className="group block h-full"
+    >
       <Card className="overflow-hidden flex flex-col h-full border hover:shadow-lg transition-all duration-200 hover:border-primary/40">
         {/* Thumbnail */}
         <div className="relative aspect-video overflow-hidden bg-muted">
