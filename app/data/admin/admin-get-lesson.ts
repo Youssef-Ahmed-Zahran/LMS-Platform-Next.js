@@ -1,15 +1,17 @@
+import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/db";
-import { requireAdmin } from "./require-admin";
+import { getCachedAdminSession } from "./require-admin";
 import { getImageUrl } from "@/lib/get-image-url";
-import { headers } from "next/headers";
-import { NextResponse } from "next/server";
 
-export type AdminLesson = NonNullable<Awaited<ReturnType<typeof adminGetLesson>>>;
+export type AdminLesson = NonNullable<
+  Awaited<ReturnType<typeof fetchLessonWithVideo>>
+>;
 
-export async function adminGetLesson(id: string) {
-  const reqHeaders = await headers();
-  const result = await requireAdmin({ headers: reqHeaders } as never);
-  if (result instanceof NextResponse) return null;
+async function fetchLessonWithVideo(id: string) {
+  "use cache";
+  cacheTag(`lesson:${id}`);
+  cacheLife("minutes");
 
   const lesson = await prisma.lesson.findUnique({
     where: { id },
@@ -45,4 +47,11 @@ export async function adminGetLesson(id: string) {
     ...lesson,
     videoUrl,
   };
+}
+
+export async function adminGetLesson(id: string) {
+  const session = await getCachedAdminSession();
+  if (!session) return null;
+
+  return fetchLessonWithVideo(id);
 }

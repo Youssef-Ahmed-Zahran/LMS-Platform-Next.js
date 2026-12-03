@@ -66,6 +66,7 @@ export async function updateLesson(
   if (error) return { status: "error", message: "Failed to update lesson." };
 
   updateTag(`course:${courseId}`);
+  updateTag(`lesson:${lessonId}`);
   updateTag(`public-course:${existing.chapter.course.slug}`);
   revalidatePath(`/admin/courses/${courseId}/edit`);
   revalidatePath(`/admin/courses/${courseId}/${chapterId}/${lessonId}`);
