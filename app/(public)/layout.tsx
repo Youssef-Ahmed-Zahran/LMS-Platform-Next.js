@@ -8,7 +8,7 @@ export default function LayoutPublic({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative min-h-screen flex flex-col">
+    <div className="relative min-h-screen flex flex-col overflow-x-clip">
       <AmbientBackdrop />
       <Navbar />
       <main className="flex-1 container mx-auto px-4 md:px-6 lg:px-8 pb-12">
