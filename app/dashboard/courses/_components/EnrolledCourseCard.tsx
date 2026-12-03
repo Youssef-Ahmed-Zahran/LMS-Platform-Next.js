@@ -93,6 +93,7 @@ export function EnrolledCourseCard({
       <CardFooter className="pt-2 pb-4 px-4 border-t">
         <Link
           href={`/dashboard/courses/${course.slug}`}
+          prefetch={true}
           className={cn(buttonVariants(), "w-full font-medium")}
         >
           <PlayCircle className="size-4 mr-2" />
