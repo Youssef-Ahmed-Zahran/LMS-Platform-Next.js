@@ -115,9 +115,12 @@ export function CourseLessonPlayer({ lesson }: CourseLessonPlayerProps) {
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 md:px-8 md:py-8 space-y-6">
       {/* Lesson Header */}
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <Badge variant="outline">
+          <Badge
+            variant="outline"
+            className="rounded-lg bg-primary/8 border-primary/25 text-primary font-mono text-[11px]"
+          >
             Chapter {lesson.chapter.position}: {lesson.chapter.title}
           </Badge>
           <span>·</span>
@@ -130,38 +133,44 @@ export function CourseLessonPlayer({ lesson }: CourseLessonPlayerProps) {
           )}
         </div>
 
-        <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
+        <h1 className="font-display text-2xl md:text-3xl font-bold tracking-tight">
           {lesson.title}
         </h1>
       </div>
 
-      {/* Video Player */}
-      <div className="relative aspect-video w-full overflow-hidden rounded-xl border bg-black shadow-sm">
-        {lesson.videoUrl ? (
-          <video
-            ref={videoRef}
-            key={lesson.id}
-            src={lesson.videoUrl}
-            poster={lesson.thumbnailUrl ?? undefined}
-            controls
-            controlsList="nodownload"
-            onTimeUpdate={handleTimeUpdate}
-            onSeeking={handleSeeking}
-            onEnded={handleVideoEnded}
-            className="size-full object-contain"
-          />
-        ) : (
-          <div className="flex size-full flex-col items-center justify-center gap-2 bg-muted text-muted-foreground">
-            <VideoOff className="size-10 opacity-60" />
-            <p className="text-sm font-medium">
-              No video attached to this lesson.
-            </p>
-          </div>
-        )}
+      {/* Cinema-Framed Video Player */}
+      <div className="relative group">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-1 rounded-3xl bg-gradient-to-r from-[var(--accent)]/15 via-transparent to-[#236062]/25 blur-xl opacity-60 transition-opacity duration-500 group-hover:opacity-90"
+        />
+        <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-border/80 bg-black shadow-2xl">
+          {lesson.videoUrl ? (
+            <video
+              ref={videoRef}
+              key={lesson.id}
+              src={lesson.videoUrl}
+              poster={lesson.thumbnailUrl ?? undefined}
+              controls
+              controlsList="nodownload"
+              onTimeUpdate={handleTimeUpdate}
+              onSeeking={handleSeeking}
+              onEnded={handleVideoEnded}
+              className="size-full object-contain"
+            />
+          ) : (
+            <div className="flex size-full flex-col items-center justify-center gap-2 bg-muted text-muted-foreground">
+              <VideoOff className="size-10 opacity-60" />
+              <p className="text-sm font-medium">
+                No video attached to this lesson.
+              </p>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Completion & Navigation Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border bg-card p-4">
+      <div className="glass-surface card-3d-surface flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl p-4">
         <div className="flex items-center gap-2">
           {lesson.prevLessonId && (
             <Link

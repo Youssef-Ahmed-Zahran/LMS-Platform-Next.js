@@ -133,7 +133,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               render={<a href="#" />}
             >
               <Image src="/logo.png" alt="Logo" width={24} height={24} />
-              <span className="text-base font-semibold">LMS Platform</span>
+              <span className="text-base font-semibold">
+                LMS<span className="text-[var(--accent)]">.</span>Studio
+              </span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

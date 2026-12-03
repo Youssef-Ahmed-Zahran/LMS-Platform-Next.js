@@ -67,19 +67,30 @@ async function EnrolledCoursesList() {
 
 export default function EnrolledCoursesPage() {
   return (
-    <div className="container mx-auto px-4 md:px-6 lg:px-8 py-8 md:py-10 space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
+    <div className="container mx-auto px-4 md:px-6 lg:px-8 py-8 md:py-12 space-y-8">
+      <div className="relative rounded-3xl border border-border/80 bg-card/70 backdrop-blur-md p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 -top-12 size-52 rounded-full bg-primary/12 blur-3xl"
+        />
+        <div className="relative space-y-1.5">
+          <span className="inline-flex items-center rounded-full border border-primary/25 bg-primary/10 px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-primary">
+            Student Studio
+          </span>
+          <h1 className="font-display text-2xl md:text-3xl font-bold tracking-tight">
             My Learning
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-sm text-muted-foreground">
             Continue watching your enrolled courses chapter by chapter
           </p>
         </div>
         <Link
           href="/courses"
-          className={buttonVariants({ variant: "outline", size: "sm" })}
+          className={buttonVariants({
+            variant: "outline",
+            size: "sm",
+            className: "relative rounded-xl glass-surface",
+          })}
         >
           <Compass className="size-4 mr-2" />
           Browse All Courses

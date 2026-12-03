@@ -6,6 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { SpatialTiltCard } from "@/components/ui/spatial-tilt-card";
 import {
   BookOpenIcon,
   ListVideoIcon,
@@ -47,22 +48,26 @@ export function SectionCards({ stats }: SectionCardsProps) {
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-card">
+    <div className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @5xl/main:grid-cols-4">
       {cards.map(({ label, value, description, icon: Icon }) => (
-        <Card key={label} className="@container/card">
-          <CardHeader>
-            <CardDescription>{label}</CardDescription>
-            <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-              {value}
-            </CardTitle>
-            <CardAction>
-              <Icon className="size-6 text-muted-foreground" />
-            </CardAction>
-          </CardHeader>
-          <CardFooter className="flex-col items-start gap-1.5 text-sm">
-            <p className="text-muted-foreground">{description}</p>
-          </CardFooter>
-        </Card>
+        <SpatialTiltCard key={label} maxTilt={4} className="rounded-2xl">
+          <Card className="@container/card h-full rounded-2xl border-border/80 bg-gradient-to-br from-primary/6 via-card to-card shadow-sm hover:border-primary/40 transition-colors">
+            <CardHeader>
+              <CardDescription className="font-medium">{label}</CardDescription>
+              <CardTitle className="font-display text-2xl font-bold tabular-nums @[250px]/card:text-3xl">
+                {value}
+              </CardTitle>
+              <CardAction>
+                <div className="size-10 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center">
+                  <Icon className="size-5" />
+                </div>
+              </CardAction>
+            </CardHeader>
+            <CardFooter className="flex-col items-start gap-1.5 text-xs">
+              <p className="text-muted-foreground">{description}</p>
+            </CardFooter>
+          </Card>
+        </SpatialTiltCard>
       ))}
     </div>
   );

@@ -46,8 +46,8 @@ async function CourseWatchShell({
       <div className="flex flex-col lg:flex-row min-h-[calc(100vh-4rem)]">
         <CourseMobileSidebar />
 
-        <div className="hidden lg:block w-80 shrink-0 border-r bg-card/40">
-          <div className="sticky top-16 h-[calc(100vh-4rem)]">
+        <div className="hidden lg:block w-80 shrink-0 border-r border-border/70 bg-card/65 backdrop-blur-md">
+          <div className="sticky top-20 h-[calc(100vh-5rem)]">
             <CourseSidebar />
           </div>
         </div>

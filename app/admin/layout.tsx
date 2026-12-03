@@ -1,3 +1,4 @@
+import { AmbientBackdrop } from "@/components/ui/ambient-backdrop";
 import { getCachedAdminSession } from "@/app/data/admin/require-admin";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -48,7 +49,8 @@ export default function AdminLayout({
       }
     >
       <AppSidebar variant="inset" />
-      <SidebarInset>
+      <SidebarInset className="relative">
+        <AmbientBackdrop variant="subtle" />
         <SiteHeader />
         <div className="flex flex-1 flex-col">
           <div className="@container/main flex flex-1 flex-col gap-2">

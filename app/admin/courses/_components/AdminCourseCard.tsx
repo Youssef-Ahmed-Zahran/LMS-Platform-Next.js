@@ -83,7 +83,7 @@ export function AdminCourseCard({
   };
 
   return (
-    <Card className="group overflow-hidden flex flex-col h-full border hover:shadow-md transition-shadow duration-200">
+    <Card className="group overflow-hidden flex flex-col h-full rounded-2xl border-border/80 bg-card/90 shadow-sm hover:shadow-lg hover:border-primary/40 transition-all duration-300">
       {/* Thumbnail */}
       <div className="relative aspect-video overflow-hidden bg-muted">
         <Image
