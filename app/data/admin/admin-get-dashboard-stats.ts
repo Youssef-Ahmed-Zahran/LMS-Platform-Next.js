@@ -1,6 +1,6 @@
 import "server-only";
 
-import { requireAdminAction } from "@/app/data/admin/require-admin";
+import { getCachedAdminSession } from "@/app/data/admin/require-admin";
 import { tryCatch } from "@/hooks/try-catch";
 import { prisma } from "@/lib/db";
 import { cacheLife, cacheTag } from "next/cache";
@@ -64,8 +64,8 @@ async function fetchDashboardStats(): Promise<DashboardStats> {
 
 // ── Public API ────────────────────────────────────────────────────────────────
 export async function adminGetDashboardStats(): Promise<DashboardStats | null> {
-  const adminCheck = await requireAdminAction();
-  if (!adminCheck.authorized) return null;
+  const session = await getCachedAdminSession();
+  if (!session) return null;
 
   return fetchDashboardStats();
 }

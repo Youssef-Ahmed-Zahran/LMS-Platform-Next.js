@@ -3,7 +3,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
 import type { AdminCourse } from "@/app/data/admin/admin-get-courses";
-import { requireAdminAction } from "@/app/data/admin/require-admin";
+import { getCachedAdminSession } from "@/app/data/admin/require-admin";
 import { tryCatch } from "@/hooks/try-catch";
 import { prisma } from "@/lib/db";
 import { getImageUrl } from "@/lib/get-image-url";
@@ -52,8 +52,8 @@ async function fetchRecentCoursesWithImages(
 
 // ── Public API ────────────────────────────────────────────────────────────────
 export async function adminGetRecentCourses(): Promise<AdminCourse[] | null> {
-  const adminCheck = await requireAdminAction();
-  if (!adminCheck.authorized) return null;
+  const session = await getCachedAdminSession();
+  if (!session) return null;
 
-  return fetchRecentCoursesWithImages(adminCheck.session.user.id);
+  return fetchRecentCoursesWithImages(session.user.id);
 }

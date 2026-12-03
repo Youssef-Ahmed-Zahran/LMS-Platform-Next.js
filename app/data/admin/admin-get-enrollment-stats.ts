@@ -1,6 +1,6 @@
 import "server-only";
 
-import { requireAdminAction } from "@/app/data/admin/require-admin";
+import { getCachedAdminSession } from "@/app/data/admin/require-admin";
 import { prisma } from "@/lib/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { tryCatch } from "@/hooks/try-catch";
@@ -46,8 +46,8 @@ async function fetchEnrollmentStats(): Promise<EnrollmentStat[]> {
 export async function adminGetEnrollmentStats(): Promise<
   EnrollmentStat[] | null
 > {
-  const adminCheck = await requireAdminAction();
-  if (!adminCheck.authorized) return null;
+  const session = await getCachedAdminSession();
+  if (!session) return null;
 
   return fetchEnrollmentStats();
 }

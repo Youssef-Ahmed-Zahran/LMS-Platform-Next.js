@@ -1,5 +1,5 @@
 import "server-only";
-import { requireAdminAction } from "@/app/data/admin/require-admin";
+import { getCachedAdminSession } from "@/app/data/admin/require-admin";
 import { tryCatch } from "@/hooks/try-catch";
 import { prisma } from "@/lib/db";
 import { getImageUrl } from "@/lib/get-image-url";
@@ -63,8 +63,8 @@ async function fetchCoursesWithImages(userId: string): Promise<AdminCourse[]> {
 
 // ── Public API (dynamic — reads headers for auth, then hits cache) ────────────
 export async function adminGetCourses(): Promise<AdminCourse[] | null> {
-  const adminCheck = await requireAdminAction();
-  if (!adminCheck.authorized) return null;
+  const session = await getCachedAdminSession();
+  if (!session) return null;
 
-  return fetchCoursesWithImages(adminCheck.session.user.id);
+  return fetchCoursesWithImages(session.user.id);
 }
