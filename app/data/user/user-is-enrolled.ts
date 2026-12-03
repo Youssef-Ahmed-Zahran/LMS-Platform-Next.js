@@ -1,5 +1,8 @@
 import "server-only";
 
+import { cacheLife, cacheTag } from "next/cache";
+import { headers } from "next/headers";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 
 /**
@@ -22,4 +25,26 @@ export async function checkIfCourseBought(
   });
 
   return enrollment !== null;
+}
+
+/**
+ * getCachedCourseEnrollment
+ *
+ * Browser-cached enrollment check for public course pages using
+ * `"use cache: private"` so Next.js can prefetch and reuse the result
+ * across client navigations without forcing the whole page dynamic.
+ */
+export async function getCachedCourseEnrollment(
+  courseId: string,
+): Promise<boolean> {
+  "use cache: private";
+  cacheLife("minutes");
+
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session?.user) {
+    return false;
+  }
+
+  cacheTag(`enrolled-courses:${session.user.id}`);
+  return checkIfCourseBought(session.user.id, courseId);
 }
