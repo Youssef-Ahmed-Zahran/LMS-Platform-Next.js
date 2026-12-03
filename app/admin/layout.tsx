@@ -1,4 +1,4 @@
-import { isAdminSession } from "@/app/data/admin/require-admin";
+import { getCachedAdminSession } from "@/app/data/admin/require-admin";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { SiteHeader } from "@/components/sidebar/site-header";
@@ -7,9 +7,9 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 async function AdminGuard({ children }: { children: React.ReactNode }) {
-  const isAdmin = await isAdminSession();
+  const session = await getCachedAdminSession();
 
-  if (!isAdmin) {
+  if (!session) {
     redirect("/not-admin");
   }
 

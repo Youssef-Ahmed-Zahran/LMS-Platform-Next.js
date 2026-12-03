@@ -2,6 +2,7 @@ import "server-only";
 
 import { auth } from "@/lib/auth";
 import { ApiResponse } from "@/types";
+import { cacheLife } from "next/cache";
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
@@ -11,6 +12,34 @@ const getCachedSession = cache(async () => {
   const reqHeaders = await headers();
   return auth.api.getSession({ headers: reqHeaders });
 });
+
+/**
+ * Browser-cached admin session lookup for Server Components and layouts.
+ *
+ * Uses `"use cache: private"` so Next.js Cache Components can prefetch and
+ * reuse admin routes across client navigations without flashing Suspense
+ * skeletons. Never stored on the server.
+ */
+export async function getCachedAdminSession() {
+  "use cache: private";
+  cacheLife("minutes");
+
+  try {
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    });
+
+    if (!session?.user?.id || session.user.role !== "admin") {
+      return null;
+    }
+
+    return session;
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("[getCachedAdminSession] Session check error:", error);
+    return null;
+  }
+}
 
 /**
  * Shared admin guard for API route handlers (e.g. S3 upload & delete).
