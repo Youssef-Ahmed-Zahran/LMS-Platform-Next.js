@@ -1,10 +1,10 @@
 export const instant = false;
 
+import { BrandLogo } from "@/components/icons";
 import { AmbientBackdrop } from "@/components/ui/ambient-backdrop";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ArrowLeft } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
@@ -46,15 +46,7 @@ export default async function AuthLayout({ children }: React.PropsWithChildren) 
           href="/"
           className="group flex items-center gap-2.5 self-center font-display text-lg font-bold tracking-tight"
         >
-          <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 border border-primary/25 transition-transform duration-300 group-hover:scale-105">
-            <Image
-              src="/logo.png"
-              alt="logo"
-              width={32}
-              height={32}
-              className="size-7 object-contain"
-            />
-          </div>
+          <BrandLogo className="size-9 transition-transform duration-300 group-hover:scale-105" />
           <span>
             LMS<span className="text-primary">.</span>Studio
           </span>

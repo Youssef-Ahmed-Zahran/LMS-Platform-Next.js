@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { NavMain } from "@/components/sidebar/nav-main";
+import { NavMain, NavMainFallback } from "@/components/sidebar/nav-main";
 import { NavSecondary } from "@/components/sidebar/nav-secondary";
 import { NavUser } from "@/components/sidebar/nav-user";
 import {
@@ -14,19 +14,18 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import Link from "next/link";
+import { AdminBrandLogo } from "@/components/icons";
 import {
   LayoutDashboardIcon,
-  ChartBarIcon,
-  FolderIcon,
-  UsersIcon,
   CameraIcon,
   FileTextIcon,
   Settings2Icon,
   CircleHelpIcon,
   SearchIcon,
   BookOpenIcon,
+  TagIcon,
 } from "lucide-react";
-import Image from "next/image";
 
 const data = {
   navMain: [
@@ -41,19 +40,9 @@ const data = {
       icon: <BookOpenIcon />,
     },
     {
-      title: "Analytics",
-      url: "#",
-      icon: <ChartBarIcon />,
-    },
-    {
-      title: "Projects",
-      url: "#",
-      icon: <FolderIcon />,
-    },
-    {
-      title: "Team",
-      url: "#",
-      icon: <UsersIcon />,
+      title: "Categories",
+      url: "/admin/categories",
+      icon: <TagIcon />,
     },
   ],
   navClouds: [
@@ -129,19 +118,26 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
-              className="data-[slot=sidebar-menu-button]:p-1.5!"
-              render={<a href="#" />}
+              className="group/brand data-[slot=sidebar-menu-button]:p-1.5!"
+              render={<Link href="/admin" />}
             >
-              <Image src="/logo.png" alt="Logo" width={24} height={24} />
-              <span className="text-base font-semibold">
-                LMS<span className="text-[var(--accent)]">.</span>Studio
-              </span>
+              <AdminBrandLogo className="size-7 shrink-0 transition-transform duration-200 group-hover/brand:scale-105" />
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="text-base font-semibold tracking-tight">
+                  LMS<span className="text-[var(--accent)]">.</span>Studio
+                </span>
+                <span className="rounded bg-primary/15 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-primary">
+                  Admin
+                </span>
+              </div>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={data.navMain} />
+        <React.Suspense fallback={<NavMainFallback items={data.navMain} />}>
+          <NavMain items={data.navMain} />
+        </React.Suspense>
         <NavSecondary items={data.navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>

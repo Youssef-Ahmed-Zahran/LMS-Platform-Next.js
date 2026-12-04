@@ -1,6 +1,6 @@
 import Link from "next/link";
-import Image from "next/image";
 import { FileQuestion, ArrowLeft, Home, BookOpen } from "lucide-react";
+import { BrandLogo } from "@/components/icons";
 import { AmbientBackdrop } from "@/components/ui/ambient-backdrop";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -38,13 +38,7 @@ export default function NotFound() {
           href="/"
           className="flex items-center gap-2.5 self-center font-display font-bold text-lg"
         >
-          <Image
-            src="/logo.png"
-            alt="LMS Logo"
-            width={36}
-            height={36}
-            className="size-8"
-          />
+          <BrandLogo className="size-8" />
           <span>
             LMS<span className="text-primary">.</span>Studio
           </span>

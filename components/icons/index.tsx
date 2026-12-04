@@ -29,6 +29,70 @@ export function BrandLogo(props: React.ComponentProps<"svg">) {
   );
 }
 
+export function AdminBrandLogo(props: React.ComponentProps<"svg">) {
+  return (
+    <svg
+      role="img"
+      aria-label="LMS.Studio Admin mark"
+      viewBox="0 0 36 36"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+    >
+      <defs>
+        <linearGradient
+          id="adminLogoBg"
+          x1="2"
+          y1="2"
+          x2="34"
+          y2="34"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#162D30" />
+          <stop offset="100%" stopColor="#0C1B1D" />
+        </linearGradient>
+      </defs>
+      <rect
+        x="1.5"
+        y="1.5"
+        width="33"
+        height="33"
+        rx="9"
+        fill="url(#adminLogoBg)"
+        stroke="#C4F25E"
+        strokeOpacity="0.38"
+        strokeWidth="1.5"
+      />
+      {/* Stylized studio grid / command quadrants */}
+      <rect x="8.5" y="8.5" width="8" height="8" rx="2.2" fill="#EDE6D6" />
+      <rect
+        x="19.5"
+        y="8.5"
+        width="8"
+        height="8"
+        rx="2.2"
+        fill="#C4F25E"
+      />
+      <rect
+        x="8.5"
+        y="19.5"
+        width="8"
+        height="8"
+        rx="2.2"
+        fill="#EDE6D6"
+        fillOpacity="0.65"
+      />
+      <path
+        d="M20.5 23.5L23 26L27 21"
+        stroke="#C4F25E"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function GitHubIcon(props: React.ComponentProps<"svg">) {
   return (
     <svg

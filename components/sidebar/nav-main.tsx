@@ -7,18 +7,43 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import { cn } from "@/lib/utils";
 import { CirclePlusIcon } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
-export function NavMain({
+const ACTIVE_TAB_CLASS =
+  "bg-primary text-primary-foreground font-medium hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground data-active:bg-primary data-active:text-primary-foreground";
+
+function isNavItemActive(pathname: string, url: string): boolean {
+  if (url === "/admin") {
+    return pathname === "/admin";
+  }
+  if (url === "/admin/courses") {
+    return (
+      pathname === "/admin/courses" ||
+      (pathname.startsWith("/admin/courses/") &&
+        pathname !== "/admin/courses/create")
+    );
+  }
+  return pathname === url || pathname.startsWith(`${url}/`);
+}
+
+type NavMainItem = {
+  title: string;
+  url: string;
+  icon?: React.ReactNode;
+};
+
+function NavMainList({
   items,
+  pathname,
 }: {
-  items: {
-    title: string;
-    url: string;
-    icon?: React.ReactNode;
-  }[];
+  items: NavMainItem[];
+  pathname: string;
 }) {
+  const isQuickCreateActive = pathname === "/admin/courses/create";
+
   return (
     <SidebarGroup>
       <SidebarGroupContent className="flex flex-col gap-2">
@@ -26,36 +51,49 @@ export function NavMain({
           <SidebarMenuItem className="flex items-center gap-2">
             <SidebarMenuButton
               tooltip="Quick Create"
-              className="min-w-8 bg-primary text-primary-foreground duration-200 ease-linear hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground"
+              isActive={isQuickCreateActive}
+              className={cn(
+                "min-w-8 duration-200 ease-linear",
+                isQuickCreateActive && ACTIVE_TAB_CLASS
+              )}
+              render={<Link href="/admin/courses/create" prefetch={true} />}
             >
-              <Link
-                href="/admin/courses/create"
-                prefetch={true}
-                className="flex items-center gap-2"
-              >
-                <CirclePlusIcon />
-                <span>Quick Create</span>
-              </Link>
+              <CirclePlusIcon />
+              <span>Quick Create</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
         <SidebarMenu>
-          {items.map((item) => (
-            <SidebarMenuItem key={item.title}>
-              <SidebarMenuButton tooltip={item.title}>
-                <Link
-                  href={item.url}
-                  prefetch={true}
-                  className="flex items-center gap-2"
+          {items.map((item) => {
+            const active = pathname ? isNavItemActive(pathname, item.url) : false;
+            return (
+              <SidebarMenuItem key={item.title}>
+                <SidebarMenuButton
+                  tooltip={item.title}
+                  isActive={active}
+                  className={cn(
+                    "duration-200 ease-linear",
+                    active && ACTIVE_TAB_CLASS
+                  )}
+                  render={<Link href={item.url} prefetch={true} />}
                 >
                   {item.icon}
                   <span>{item.title}</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            );
+          })}
         </SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup>
   );
+}
+
+export function NavMainFallback({ items }: { items: NavMainItem[] }) {
+  return <NavMainList items={items} pathname="" />;
+}
+
+export function NavMain({ items }: { items: NavMainItem[] }) {
+  const pathname = usePathname();
+  return <NavMainList items={items} pathname={pathname} />;
 }
