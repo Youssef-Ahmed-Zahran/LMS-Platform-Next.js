@@ -36,7 +36,7 @@ interface SeedCourse {
     | "Other";
   chapters: {
     title: string;
-    lessons: { title: string; description: string }[];
+    lessons: { title: string; description: string; videoKey?: string }[];
   }[];
 }
 
@@ -59,14 +59,17 @@ const COURSES: SeedCourse[] = [
           {
             title: "Strict Compiler Configuration & Monorepo Setup",
             description: "Configure tsconfig for maximum type safety.",
+            videoKey: "https://www.youtube.com/watch?v=vGMUaJKRan8",
           },
           {
             title: "Generics, Utility Types & Branded IDs",
             description: "Eliminate primitive obsession in domain models.",
+            videoKey: "https://www.youtube.com/watch?v=YJDWY8riuag",
           },
           {
             title: "Runtime Validation with Zod",
             description: "Bridge compile-time types and runtime API payloads.",
+            videoKey: "https://www.youtube.com/watch?v=JZjUv_qFtvM",
           },
         ],
       },
@@ -76,14 +79,17 @@ const COURSES: SeedCourse[] = [
           {
             title: "Server vs Client Component Boundaries",
             description: "Keep bundles lean and data fetching close to the DB.",
+            videoKey: "https://www.youtube.com/watch?v=XD5FpbVpWzk",
           },
           {
             title: "Optimistic UI & Transitions",
             description: "Use useTransition and useOptimistic for snappy UX.",
+            videoKey: "https://www.youtube.com/watch?v=QWVr7uDyBXE",
           },
           {
             title: "Accessible Forms with React Hook Form",
             description: "Build validated multi-step forms without boilerplate.",
+            videoKey: "https://www.youtube.com/watch?v=qyzznUNe1ho",
           },
         ],
       },
@@ -93,10 +99,12 @@ const COURSES: SeedCourse[] = [
           {
             title: "Structured Logging & Error Boundaries",
             description: "Catch and trace failures gracefully in production.",
+            videoKey: "https://www.youtube.com/watch?v=idEL0dv2V1A",
           },
           {
             title: "Caching Strategies & Revalidation",
             description: "Balance speed and freshness with tag-based caching.",
+            videoKey: "https://www.youtube.com/watch?v=WhidwMYjzm4",
           },
         ],
       },
@@ -120,14 +128,17 @@ const COURSES: SeedCourse[] = [
           {
             title: "Project Structure & Simulators",
             description: "Run your first app on iOS Simulator and Android Emulator.",
+            videoKey: "https://www.youtube.com/watch?v=u8cFk-iRYZM",
           },
           {
             title: "Core Native Components & Styling",
             description: "Master Flexbox layouts and responsive typography.",
+            videoKey: "https://www.youtube.com/watch?v=tLl_h6-UIC4",
           },
           {
             title: "File-Based Routing with Expo Router",
             description: "Build tabs, stacks, and modal screens cleanly.",
+            videoKey: "https://www.youtube.com/watch?v=GrLCS5ww030",
           },
         ],
       },
@@ -137,14 +148,17 @@ const COURSES: SeedCourse[] = [
           {
             title: "Gestures & Reanimated Transitions",
             description: "Create fluid swipeable cards and bottom sheets.",
+            videoKey: "https://www.youtube.com/watch?v=pjYiMzt81yA",
           },
           {
             title: "Camera, Media & Local Storage",
             description: "Persist user preferences and handle permissions.",
+            videoKey: "https://www.youtube.com/watch?v=9EoKurp6V0I",
           },
           {
             title: "Offline Sync & React Query",
             description: "Keep app state resilient on flaky mobile networks.",
+            videoKey: "https://www.youtube.com/watch?v=2OoiL3rBzLc",
           },
         ],
       },
@@ -154,10 +168,12 @@ const COURSES: SeedCourse[] = [
           {
             title: "EAS Build & Over-the-Air Updates",
             description: "Automate builds and push instant JS bugfixes.",
+            videoKey: "https://www.youtube.com/watch?v=uQCE9zl3dXU",
           },
           {
             title: "App Store & Play Store Submission",
             description: "Prepare screenshots, privacy manifests, and review notes.",
+            videoKey: "https://www.youtube.com/watch?v=Th8uRHWOv-Q",
           },
         ],
       },
@@ -181,14 +197,17 @@ const COURSES: SeedCourse[] = [
           {
             title: "DataFrames, Indexing & Filtering",
             description: "Slice and query tabular data efficiently.",
+            videoKey: "https://www.youtube.com/watch?v=2uvysYbKdjM",
           },
           {
             title: "Handling Missing Values & Outliers",
             description: "Imputation strategies and data quality checks.",
+            videoKey: "https://www.youtube.com/watch?v=_BA5kFO7w44",
           },
           {
             title: "GroupBy, Merging & Pivot Tables",
             description: "Aggregate multi-million row datasets cleanly.",
+            videoKey: "https://www.youtube.com/watch?v=2uvysYbKdjM",
           },
         ],
       },
@@ -198,14 +217,17 @@ const COURSES: SeedCourse[] = [
           {
             title: "Distribution & Correlation Plots",
             description: "Spot trends, skew, and multicollinearity fast.",
+            videoKey: "https://www.youtube.com/watch?v=V-D0lnQWJ9M",
           },
           {
             title: "Time-Series Resampling & Rolling Windows",
             description: "Analyze seasonality and moving averages.",
+            videoKey: "https://www.youtube.com/watch?v=V-D0lnQWJ9M",
           },
           {
             title: "Interactive Dashboards with Plotly",
             description: "Share interactive charts with stakeholders.",
+            videoKey: "https://www.youtube.com/watch?v=w6D26EL4Dxo",
           },
         ],
       },
@@ -215,10 +237,12 @@ const COURSES: SeedCourse[] = [
           {
             title: "A/B Testing & Confidence Intervals",
             description: "Measure experiment impact with p-values and power.",
+            videoKey: "https://www.youtube.com/watch?v=JRifISeN6xE",
           },
           {
             title: "Capstone: E-Commerce Cohort Analysis",
             description: "Build a full retention and revenue report.",
+            videoKey: "https://www.youtube.com/watch?v=AQC7b68H7LU",
           },
         ],
       },
@@ -242,14 +266,17 @@ const COURSES: SeedCourse[] = [
           {
             title: "Train/Validation/Test Splits & Leakage",
             description: "Design trustworthy evaluation harnesses.",
+            videoKey: "https://www.youtube.com/watch?v=T9ETsSD1I0w",
           },
           {
             title: "Encoding, Scaling & ColumnTransformer",
             description: "Build reproducible preprocessing pipelines.",
+            videoKey: "https://www.youtube.com/watch?v=_u92cEibZrw",
           },
           {
             title: "Handling Imbalanced Classification",
             description: "Precision-recall curves, thresholds, and class weights.",
+            videoKey: "https://www.youtube.com/watch?v=_u92cEibZrw",
           },
         ],
       },
@@ -259,14 +286,17 @@ const COURSES: SeedCourse[] = [
           {
             title: "Random Forests vs Gradient Boosting",
             description: "Understand bias-variance tradeoffs in ensembles.",
+            videoKey: "https://www.youtube.com/watch?v=0TE45YTj3JM",
           },
           {
             title: "XGBoost & Optuna Tuning",
             description: "Automate Bayesian hyperparameter search.",
+            videoKey: "https://www.youtube.com/watch?v=t-INgABWULw",
           },
           {
             title: "Model Explainability with SHAP",
             description: "Explain individual predictions to business users.",
+            videoKey: "https://www.youtube.com/watch?v=eLrtufRomh8",
           },
         ],
       },
@@ -276,10 +306,12 @@ const COURSES: SeedCourse[] = [
           {
             title: "Packaging Models & FastAPI Serving",
             description: "Expose low-latency prediction endpoints.",
+            videoKey: "https://www.youtube.com/watch?v=dmUtafXB5aw",
           },
           {
             title: "Detecting Data & Concept Drift",
             description: "Monitor model health after launch.",
+            videoKey: "https://www.youtube.com/watch?v=x57vAQdBohQ",
           },
         ],
       },
@@ -303,14 +335,17 @@ const COURSES: SeedCourse[] = [
           {
             title: "Chunking Strategies & Metadata Filtering",
             description: "Preserve document structure during ingestion.",
+            videoKey: "https://www.youtube.com/watch?v=POE8LDjdAw4",
           },
           {
             title: "Vector Indexes & Hybrid Search",
             description: "Combine semantic similarity with keyword precision.",
+            videoKey: "https://www.youtube.com/watch?v=JEBDfGqrAUA",
           },
           {
             title: "Cross-Encoder Reranking & Citations",
             description: "Boost answer accuracy and ground every claim.",
+            videoKey: "https://www.youtube.com/watch?v=-uiGK2oIkWs",
           },
         ],
       },
@@ -320,14 +355,17 @@ const COURSES: SeedCourse[] = [
           {
             title: "Structured Outputs & Function Calling",
             description: "Enforce JSON schemas for reliable integrations.",
+            videoKey: "https://www.youtube.com/watch?v=yW26vUU6c5U",
           },
           {
             title: "Multi-Step Planning & Guardrails",
             description: "Bound retries, latency, and token budgets.",
+            videoKey: "https://www.youtube.com/watch?v=RAqLWJsLZb4",
           },
           {
             title: "Human-in-the-Loop Approvals",
             description: "Gate high-impact actions safely.",
+            videoKey: "https://www.youtube.com/watch?v=EdzAH5_PppM",
           },
         ],
       },
@@ -337,10 +375,12 @@ const COURSES: SeedCourse[] = [
           {
             title: "Building Golden Datasets",
             description: "Measure retrieval recall and answer faithfulness.",
+            videoKey: "https://www.youtube.com/watch?v=1Ny2ZVfkGrI",
           },
           {
             title: "Tracing Latency & Token Costs",
             description: "Optimize prompt caching and model routing.",
+            videoKey: "https://www.youtube.com/watch?v=V-Go18NlwHU",
           },
         ],
       },
@@ -364,14 +404,17 @@ const COURSES: SeedCourse[] = [
           {
             title: "Spacing Scales, Grids & Typography",
             description: "Create rhythm and clarity on any screen size.",
+            videoKey: "https://www.youtube.com/watch?v=L-tpK7Eeuow",
           },
           {
             title: "Color Systems & Dark Mode Tokens",
             description: "Use Figma Variables for effortless theming.",
+            videoKey: "https://www.youtube.com/watch?v=425aMhpDTSY",
           },
           {
             title: "Accessibility & Contrast Checks",
             description: "Design inclusive interfaces that meet WCAG AA.",
+            videoKey: "https://www.youtube.com/watch?v=HNJmWKndUA4",
           },
         ],
       },
@@ -381,14 +424,17 @@ const COURSES: SeedCourse[] = [
           {
             title: "Auto Layout Mastery",
             description: "Build cards, navbars, and modals that reflow cleanly.",
+            videoKey: "https://www.youtube.com/watch?v=SuJOdt-BP-I",
           },
           {
             title: "Component Properties & Variants",
             description: "Avoid bloated libraries with smart component APIs.",
+            videoKey: "https://www.youtube.com/watch?v=SuJOdt-BP-I",
           },
           {
             title: "Interactive Prototyping & Micro-Interactions",
             description: "Test flows with realistic user feedback.",
+            videoKey: "https://www.youtube.com/watch?v=1ucLq6JTxac",
           },
         ],
       },
@@ -398,10 +444,12 @@ const COURSES: SeedCourse[] = [
           {
             title: "Documenting Specs & Edge States",
             description: "Cover loading, empty, and error states clearly.",
+            videoKey: "https://www.youtube.com/watch?v=ALkqhXv0GPk",
           },
           {
             title: "Syncing Design Tokens to Code",
             description: "Bridge Figma variables to CSS custom properties.",
+            videoKey: "https://www.youtube.com/watch?v=Y_FkpEw7Wq4",
           },
         ],
       },
@@ -425,14 +473,17 @@ const COURSES: SeedCourse[] = [
           {
             title: "Search Intent & Keyword Mapping",
             description: "Target high-intent terms that actually convert.",
+            videoKey: "https://www.youtube.com/watch?v=h6eB-v49e74",
           },
           {
             title: "On-Page & Technical SEO Essentials",
             description: "Fix Core Web Vitals, schema markup, and internal links.",
+            videoKey: "https://www.youtube.com/watch?v=yyiPW5GMSXw",
           },
           {
             title: "Landing Page Copywriting",
             description: "Write clear value propositions and social proof.",
+            videoKey: "https://www.youtube.com/watch?v=B3eOk6VHTY4",
           },
         ],
       },
@@ -442,14 +493,17 @@ const COURSES: SeedCourse[] = [
           {
             title: "Google Search & Shopping Campaigns",
             description: "Structure ad groups and negative keywords.",
+            videoKey: "https://www.youtube.com/watch?v=c-JLDF6r1Y8",
           },
           {
             title: "Meta Ads Creative Frameworks",
             description: "Test hooks, angles, and UGC at scale.",
+            videoKey: "https://www.youtube.com/watch?v=71b7zi4YQxM",
           },
           {
             title: "Budget Pacing & CAC Payback",
             description: "Scale winners without burning margin.",
+            videoKey: "https://www.youtube.com/watch?v=h6eB-v49e74",
           },
         ],
       },
@@ -459,10 +513,12 @@ const COURSES: SeedCourse[] = [
           {
             title: "GA4 Funnels & UTM Governance",
             description: "Track every touchpoint accurately.",
+            videoKey: "https://www.youtube.com/watch?v=-Y-RQtYLpHM",
           },
           {
             title: "Email Lifecycle & Win-Back Flows",
             description: "Increase LTV with automated onboarding sequences.",
+            videoKey: "https://www.youtube.com/watch?v=DvwUgqX3ZF4",
           },
         ],
       },
@@ -486,14 +542,17 @@ const COURSES: SeedCourse[] = [
           {
             title: "Finding Hair-on-Fire Problems",
             description: "Run effective customer interviews using The Mom Test.",
+            videoKey: "https://www.youtube.com/watch?v=CNFDkZfmF3c",
           },
           {
             title: "Competitive Positioning & Differentiation",
             description: "Carve out a clear category wedge.",
+            videoKey: "https://www.youtube.com/watch?v=G1gQJttq_Zo",
           },
           {
             title: "MVP Scoping & Launch Playbook",
             description: "Ship the smallest lovable product in weeks.",
+            videoKey: "https://www.youtube.com/watch?v=4TYaog-ljG0",
           },
         ],
       },
@@ -503,14 +562,17 @@ const COURSES: SeedCourse[] = [
           {
             title: "Value Metrics & Tier Design",
             description: "Align price with customer outcomes.",
+            videoKey: "https://www.youtube.com/watch?v=8eHInIdNfa0",
           },
           {
             title: "Decoding MRR, Churn & NRR",
             description: "Spot retention leaks before growth stalls.",
+            videoKey: "https://www.youtube.com/watch?v=Y6tSBvQhyak",
           },
           {
             title: "Go-to-Market: PLG vs Sales-Led",
             description: "Choose the right motion for your ACV.",
+            videoKey: "https://www.youtube.com/watch?v=hyC9WOKzUMc",
           },
         ],
       },
@@ -534,14 +596,17 @@ const COURSES: SeedCourse[] = [
           {
             title: "Reading EXPLAIN ANALYZE Output",
             description: "Identify sequential scans, sorts, and hash joins.",
+            videoKey: "https://www.youtube.com/watch?v=RqEwMnxDDmo",
           },
           {
             title: "Statistics, Cardinality & Planner Hints",
             description: "Understand why the planner picks a plan.",
+            videoKey: "https://www.youtube.com/watch?v=Jufe1NPa244",
           },
           {
             title: "N+1 Queries & Efficient Pagination",
             description: "Replace slow OFFSET pagination with keyset cursors.",
+            videoKey: "https://www.youtube.com/watch?v=1nScIVfxgzA",
           },
         ],
       },
@@ -551,14 +616,17 @@ const COURSES: SeedCourse[] = [
           {
             title: "B-Tree, Partial & Covering Indexes",
             description: "Design indexes for real query predicates.",
+            videoKey: "https://www.youtube.com/watch?v=YZSHpDn7GP4",
           },
           {
             title: "JSONB & Full-Text Search with GIN",
             description: "Index semi-structured data without slowing writes.",
+            videoKey: "https://www.youtube.com/watch?v=EwFjETYge9I",
           },
           {
             title: "MVCC, Vacuum & Zero-Downtime Migrations",
             description: "Avoid table locks during production deploys.",
+            videoKey: "https://www.youtube.com/watch?v=aO4dYNpDjQ4",
           },
         ],
       },
@@ -582,14 +650,17 @@ const COURSES: SeedCourse[] = [
           {
             title: "Tensors, Broadcasting & Autograd",
             description: "Understand computational graphs under the hood.",
+            videoKey: "https://www.youtube.com/watch?v=TXZmaIvE9tw",
           },
           {
             title: "Custom Datasets & Augmentations",
             description: "Build fast multi-worker image pipelines.",
+            videoKey: "https://www.youtube.com/watch?v=n7nREOaYdzw",
           },
           {
             title: "Training Loops & Mixed Precision (AMP)",
             description: "Train 2x faster with FP16/BF16.",
+            videoKey: "https://www.youtube.com/watch?v=b5dAmcBKxHg",
           },
         ],
       },
@@ -599,14 +670,17 @@ const COURSES: SeedCourse[] = [
           {
             title: "ResNets & Transfer Learning",
             description: "Fine-tune pretrained weights on small datasets.",
+            videoKey: "https://www.youtube.com/watch?v=Ky3R0gxFUbo",
           },
           {
             title: "Vision Transformers (ViT) Explained",
             description: "Patch embeddings and self-attention for images.",
+            videoKey: "https://www.youtube.com/watch?v=7o1jpvapaT0",
           },
           {
             title: "ONNX Export & Edge Inference",
             description: "Quantize and benchmark latency in production.",
+            videoKey: "https://www.youtube.com/watch?v=X2IH2F5jius",
           },
         ],
       },
@@ -692,6 +766,7 @@ async function main() {
               create: ch.lessons.map((lesson, lIdx) => ({
                 title: lesson.title,
                 description: lesson.description,
+                videoKey: lesson.videoKey ?? null,
                 position: lIdx + 1,
               })),
             },
