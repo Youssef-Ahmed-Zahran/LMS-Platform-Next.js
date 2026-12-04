@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -158,6 +159,22 @@ export function CourseLessonPlayer({ lesson }: CourseLessonPlayerProps) {
               onEnded={handleVideoEnded}
               className="size-full object-contain"
             />
+          ) : lesson.thumbnailUrl ? (
+            <div className="relative size-full">
+              <Image
+                src={lesson.thumbnailUrl}
+                alt={lesson.title}
+                fill
+                sizes="(max-width: 1024px) 100vw, 1024px"
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-black/45 flex flex-col items-center justify-center gap-2 text-white">
+                <VideoOff className="size-8 opacity-90" />
+                <p className="text-sm font-medium">
+                  No video attached to this lesson.
+                </p>
+              </div>
+            </div>
           ) : (
             <div className="flex size-full flex-col items-center justify-center gap-2 bg-muted text-muted-foreground">
               <VideoOff className="size-10 opacity-60" />

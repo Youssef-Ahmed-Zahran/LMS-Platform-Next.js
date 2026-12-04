@@ -131,6 +131,7 @@ export function LessonForm({ lesson, courseId, chapterId }: LessonFormProps) {
               render={({ field }) => (
                 <Uploader
                   value={field.value ?? ""}
+                  initialUrl={lesson.thumbnailUrl}
                   onChange={field.onChange}
                   onRemove={() => field.onChange("")}
                   maxSizeMb={5}

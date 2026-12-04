@@ -41,11 +41,15 @@ async function fetchLessonWithVideo(id: string) {
 
   if (!lesson) return null;
 
-  const videoUrl = await getImageUrl(lesson.videoKey);
+  const [videoUrl, thumbnailUrl] = await Promise.all([
+    getImageUrl(lesson.videoKey),
+    getImageUrl(lesson.thumbnailKey),
+  ]);
 
   return {
     ...lesson,
     videoUrl,
+    thumbnailUrl,
   };
 }
 

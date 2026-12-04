@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { deleteLesson } from "@/app/admin/courses/[courseId]/action";
 import type { AdminCourseWithChapters } from "@/app/data/admin/admin-get-course";
 import { cn } from "cn";
+import Image from "next/image";
 import Link from "next/link";
 
 export type Lesson = AdminCourseWithChapters["chapters"][number]["lessons"][number];
@@ -83,7 +84,19 @@ export function LessonItem({
         <GripVertical className="size-4" />
       </button>
 
-      <FileVideo className="size-4 shrink-0 text-muted-foreground" />
+      {lesson.thumbnailUrl ? (
+        <div className="relative h-7 w-12 shrink-0 overflow-hidden rounded border bg-muted">
+          <Image
+            src={lesson.thumbnailUrl}
+            alt={lesson.title}
+            fill
+            sizes="48px"
+            className="object-cover"
+          />
+        </div>
+      ) : (
+        <FileVideo className="size-4 shrink-0 text-muted-foreground" />
+      )}
 
       <span className="flex-1 truncate">{lesson.title}</span>
 

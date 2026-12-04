@@ -1,13 +1,14 @@
 "use client";
 
 import { cn } from "cn";
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useDropzone, FileRejection } from "react-dropzone";
 import { toast } from "sonner";
 import { RenderState } from "./RenderState";
 
 export interface UploaderProps {
   value?: string;
+  initialUrl?: string | null;
   onChange?: (fileKey: string) => void;
   onRemove?: () => void;
   className?: string;
@@ -18,6 +19,7 @@ export interface UploaderProps {
 
 export function Uploader({
   value,
+  initialUrl,
   onChange,
   onRemove,
   className,
@@ -30,6 +32,22 @@ export function Uploader({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [initialKey, setInitialKey] = useState(value);
+  const [prevInitialUrl, setPrevInitialUrl] = useState(initialUrl);
+  const previewObjectUrlRef = useRef<string | null>(null);
+
+  if (initialUrl !== prevInitialUrl) {
+    setPrevInitialUrl(initialUrl);
+    setInitialKey(value);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (previewObjectUrlRef.current?.startsWith("blob:")) {
+        URL.revokeObjectURL(previewObjectUrlRef.current);
+      }
+    };
+  }, []);
 
   const uploadFile = useCallback(
     async (file: File) => {
@@ -38,7 +56,11 @@ export function Uploader({
       setError(null);
 
       // Instant local preview for immediate user feedback
+      if (previewObjectUrlRef.current?.startsWith("blob:")) {
+        URL.revokeObjectURL(previewObjectUrlRef.current);
+      }
       const objectUrl = URL.createObjectURL(file);
+      previewObjectUrlRef.current = objectUrl;
       setPreviewUrl(objectUrl);
       setFileName(file.name);
 
@@ -115,7 +137,10 @@ export function Uploader({
         setProgress(0);
         setPreviewUrl(null);
         setFileName(null);
-        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        if (previewObjectUrlRef.current === objectUrl) {
+          previewObjectUrlRef.current = null;
+        }
+        URL.revokeObjectURL(objectUrl);
         toast.error(errorMessage);
       }
     },
@@ -156,7 +181,10 @@ export function Uploader({
     e.stopPropagation();
     const keyToDelete = value;
 
-    if (previewUrl?.startsWith("blob:")) URL.revokeObjectURL(previewUrl);
+    if (previewObjectUrlRef.current?.startsWith("blob:")) {
+      URL.revokeObjectURL(previewObjectUrlRef.current);
+    }
+    previewObjectUrlRef.current = null;
     setPreviewUrl(null);
     setFileName(null);
     setError(null);
@@ -197,7 +225,9 @@ export function Uploader({
     }
   };
 
-  const currentPreview = value || isUploading ? previewUrl : null;
+  const canUseInitialUrl = Boolean(initialUrl && value && value === initialKey);
+  const currentPreview =
+    previewUrl ?? (canUseInitialUrl ? (initialUrl ?? null) : null);
   const hasImage = Boolean(currentPreview || value);
 
   return (
@@ -207,7 +237,7 @@ export function Uploader({
         "relative flex flex-col items-center justify-center w-full min-h-[220px] rounded-lg border-2 border-dashed border-input bg-card transition-colors cursor-pointer hover:border-primary/50 hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
         isDragActive && "border-primary bg-primary/5",
         isUploading && "cursor-not-allowed pointer-events-none",
-        hasImage && !error && "p-2 border-solid border-border cursor-default",
+        hasImage && !error && "p-2 border-solid border-border",
         error &&
           "border-destructive/60 bg-destructive/5 hover:border-destructive hover:bg-destructive/10 cursor-pointer",
         className,

@@ -8,6 +8,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { ChevronDown, Lock, PlayCircle } from "lucide-react";
+import Image from "next/image";
 import type { PublicChapter } from "@/app/data/course/get-all-course";
 
 interface CourseCurriculumProps {
@@ -64,7 +65,19 @@ export function CourseCurriculum({ chapters }: CourseCurriculumProps) {
                     className="flex w-full items-center justify-between px-4 py-3 text-left text-sm"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <PlayCircle className="size-4 shrink-0 text-muted-foreground" />
+                      {lesson.thumbnailUrl ? (
+                        <div className="relative h-8 w-14 shrink-0 overflow-hidden rounded-md border bg-muted">
+                          <Image
+                            src={lesson.thumbnailUrl}
+                            alt={lesson.title}
+                            fill
+                            sizes="56px"
+                            className="object-cover"
+                          />
+                        </div>
+                      ) : (
+                        <PlayCircle className="size-4 shrink-0 text-muted-foreground" />
+                      )}
                       <span className="truncate font-medium">
                         {lessonIndex + 1}. {lesson.title}
                       </span>

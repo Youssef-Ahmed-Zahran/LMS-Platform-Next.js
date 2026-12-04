@@ -29,6 +29,7 @@ export type AdminCourseWithChapters = {
       title: string;
       description: string | null;
       thumbnailKey: string | null;
+      thumbnailUrl?: string | null;
       videoKey: string | null;
       position: number;
     }[];
@@ -89,8 +90,24 @@ async function fetchCourseWithImage(
 
   if (error || !course) return null;
 
-  const imageUrl = course.fileKey ? await getImageUrl(course.fileKey) : null;
-  return { ...course, imageUrl };
+  const [imageUrl, chapters] = await Promise.all([
+    course.fileKey ? getImageUrl(course.fileKey) : null,
+    Promise.all(
+      course.chapters.map(async (chapter) => ({
+        ...chapter,
+        lessons: await Promise.all(
+          chapter.lessons.map(async (lesson) => ({
+            ...lesson,
+            thumbnailUrl: lesson.thumbnailKey
+              ? await getImageUrl(lesson.thumbnailKey)
+              : null,
+          }))
+        ),
+      }))
+    ),
+  ]);
+
+  return { ...course, imageUrl, chapters };
 }
 
 // ── Public API (dynamic — reads headers for auth, then hits cache) ────────────

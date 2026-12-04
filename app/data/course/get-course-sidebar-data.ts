@@ -44,6 +44,7 @@ async function fetchCourseSidebarData(
 ): Promise<SidebarFetchResult> {
   "use cache";
   cacheTag(`course-sidebar:${userId}:${slug}`);
+  cacheTag(`course-sidebar:${slug}`);
   cacheLife("minutes");
 
   const course = await prisma.course.findUnique({

@@ -58,8 +58,8 @@ export async function updateLesson(
       data: {
         title: validation.data.title,
         description: validation.data.description ?? null,
-        thumbnailKey: validation.data.thumbnailKey ?? null,
-        videoKey: validation.data.videoKey ?? null,
+        thumbnailKey: validation.data.thumbnailKey || null,
+        videoKey: validation.data.videoKey || null,
       },
     }),
   );
@@ -68,6 +68,7 @@ export async function updateLesson(
   updateTag(`course:${courseId}`);
   updateTag(`lesson:${lessonId}`);
   updateTag(`public-course:${existing.chapter.course.slug}`);
+  updateTag(`course-sidebar:${existing.chapter.course.slug}`);
   revalidatePath(`/admin/courses/${courseId}/edit`);
   revalidatePath(`/admin/courses/${courseId}/${chapterId}/${lessonId}`);
   return {

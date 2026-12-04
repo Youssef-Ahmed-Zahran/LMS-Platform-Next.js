@@ -43,6 +43,7 @@ async function fetchLessonContent(
 ): Promise<LessonFetchResult> {
   "use cache";
   cacheTag(`lesson-content:${userId}:${lessonId}`);
+  cacheTag(`lesson:${lessonId}`);
   cacheLife("minutes");
 
   const lesson = await prisma.lesson.findUnique({

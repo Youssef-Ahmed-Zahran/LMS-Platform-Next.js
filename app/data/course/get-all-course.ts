@@ -8,6 +8,7 @@ export type PublicLesson = {
   id: string;
   title: string;
   description: string | null;
+  thumbnailUrl?: string | null;
   position: number;
 };
 
@@ -72,6 +73,7 @@ async function fetchPublicCourseBySlug(
                 id: true,
                 title: true,
                 description: true,
+                thumbnailKey: true,
                 position: true,
               },
             },
@@ -83,9 +85,27 @@ async function fetchPublicCourseBySlug(
 
   if (error || !course) return null;
 
-  const imageUrl = course.fileKey ? await getImageUrl(course.fileKey) : null;
+  const [imageUrl, chapters] = await Promise.all([
+    course.fileKey ? getImageUrl(course.fileKey) : null,
+    Promise.all(
+      course.chapters.map(async (chapter) => ({
+        ...chapter,
+        lessons: await Promise.all(
+          chapter.lessons.map(async (lesson) => ({
+            id: lesson.id,
+            title: lesson.title,
+            description: lesson.description,
+            position: lesson.position,
+            thumbnailUrl: lesson.thumbnailKey
+              ? await getImageUrl(lesson.thumbnailKey)
+              : null,
+          }))
+        ),
+      }))
+    ),
+  ]);
 
-  return { ...course, imageUrl };
+  return { ...course, imageUrl, chapters };
 }
 
 export async function getCourseBySlug(
