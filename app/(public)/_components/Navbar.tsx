@@ -122,13 +122,23 @@ function MobileNavDrawer({
         );
       })}
       {!isAuthenticated ? (
-        <Link
-          href="/login"
-          onClick={onClose}
-          className="px-3.5 py-2.5 rounded-xl text-sm font-medium text-foreground hover:bg-secondary"
-        >
-          Sign In
-        </Link>
+        <div className="pt-1 flex flex-col gap-1.5">
+          <Link
+            href="/login"
+            onClick={onClose}
+            className="px-3.5 py-2.5 rounded-xl text-sm font-medium text-foreground hover:bg-secondary"
+          >
+            Sign In
+          </Link>
+          <Link
+            href="/courses"
+            onClick={onClose}
+            className="px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-[var(--lime)] text-[#0C1B1D] text-center inline-flex items-center justify-center gap-1.5"
+          >
+            Explore Courses
+            <ArrowRight className="size-3.5" aria-hidden="true" />
+          </Link>
+        </div>
       ) : (
         <Link
           href="/my-learning"
@@ -149,7 +159,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-[60] w-full bg-[var(--bg)]/95 backdrop-blur-xl border-b border-border">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
         <Link
           href="/"
           className="group flex items-center gap-2.5 shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
@@ -165,7 +175,7 @@ export default function Navbar() {
           <NavLinks isAuthenticated={isAuthenticated} />
         </React.Suspense>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           <ThemeToggle />
 
           {isPending ? (
@@ -182,7 +192,10 @@ export default function Navbar() {
                   "hidden sm:inline-flex rounded-full px-4 bg-[var(--lime)] text-[#0C1B1D] font-semibold hover:bg-[var(--lime)]/90 focus-visible:ring-2 focus-visible:ring-[var(--accent)]",
                 )}
               >
-                <Play className="size-3.5 mr-1.5 fill-current" aria-hidden="true" />
+                <Play
+                  className="size-3.5 mr-1.5 fill-current"
+                  aria-hidden="true"
+                />
                 Continue Learning
               </Link>
               <UserDropdown
@@ -191,12 +204,12 @@ export default function Navbar() {
               />
             </div>
           ) : (
-            <div className="flex items-center gap-2">
+            <div className="hidden sm:flex items-center gap-2">
               <Link
                 href="/login"
                 className={cn(
                   buttonVariants({ variant: "ghost", size: "sm" }),
-                  "hidden sm:inline-flex rounded-full px-4 text-foreground hover:bg-secondary focus-visible:ring-2 focus-visible:ring-[var(--accent)]",
+                  "rounded-full px-4 text-foreground hover:bg-secondary focus-visible:ring-2 focus-visible:ring-[var(--accent)]",
                 )}
               >
                 Sign In
@@ -220,8 +233,10 @@ export default function Navbar() {
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-nav-menu"
-            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="md:hidden inline-flex items-center justify-center size-9 rounded-xl border border-border bg-[var(--surface)] text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            aria-label={
+              mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"
+            }
+            className="md:hidden shrink-0 inline-flex items-center justify-center size-9 rounded-xl border border-border bg-[var(--surface)] text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             {mobileMenuOpen ? (
               <X className="size-4" aria-hidden="true" />
