@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -17,7 +17,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { RenderDescription } from "@/components/rich-text-editor/RenderDescription";
-import type { LessonContentData } from "@/app/data/course/get-lesson-content";
+import { CustomVideoPlayer } from "@/components/video/CustomVideoPlayer";
+import type { LessonContentData } from "@/types";
 import { useConfetti } from "@/hooks/use-confetti";
 import { markLessonCompleteAction } from "../../action";
 import { useCourseWatch } from "../../_components/CourseWatchProvider";
@@ -29,7 +30,6 @@ interface CourseLessonPlayerProps {
 
 export function CourseLessonPlayer({ lesson }: CourseLessonPlayerProps) {
   const router = useRouter();
-  const pathname = usePathname();
   const { triggerConfetti } = useConfetti();
   const { isLessonCompleted, markLessonOptimistic, rollbackLessonOptimistic } =
     useCourseWatch();
@@ -41,46 +41,14 @@ export function CourseLessonPlayer({ lesson }: CourseLessonPlayerProps) {
     isCompleted || !lesson.videoUrl,
   );
 
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const maxWatchedTimeRef = useRef<number>(0);
   const lastSkipToastAtRef = useRef<number>(0);
-
   const courseSlug = lesson.chapter.course.slug;
 
-  // Pause video immediately on route change, back navigation, or unmount
-  useEffect(() => {
-    const video = videoRef.current;
-    return () => {
-      if (video && !video.paused) {
-        video.pause();
-      }
-    };
-  }, [lesson.id, pathname]);
-
-  function handleTimeUpdate() {
-    const video = videoRef.current;
-    if (!video || hasWatchedFullVideo) return;
-
-    if (video.currentTime > maxWatchedTimeRef.current) {
-      // Only advance maxWatchedTime if playback progressed normally (within 2s of previous max)
-      if (video.currentTime - maxWatchedTimeRef.current <= 2) {
-        maxWatchedTimeRef.current = video.currentTime;
-      }
-    }
-  }
-
-  function handleSeeking() {
-    const video = videoRef.current;
-    if (!video || hasWatchedFullVideo) return;
-
-    // Prevent skipping forward past what the student has already watched
-    if (video.currentTime > maxWatchedTimeRef.current + 1.5) {
-      video.currentTime = maxWatchedTimeRef.current;
-      const now = Date.now();
-      if (now - lastSkipToastAtRef.current > 3000) {
-        lastSkipToastAtRef.current = now;
-        toast.info("Please watch the full lesson without skipping ahead.");
-      }
+  function handleForwardSeekBlocked() {
+    const now = Date.now();
+    if (now - lastSkipToastAtRef.current > 3000) {
+      lastSkipToastAtRef.current = now;
+      toast.info("Please watch the full lesson without skipping ahead.");
     }
   }
 
@@ -147,17 +115,14 @@ export function CourseLessonPlayer({ lesson }: CourseLessonPlayerProps) {
         />
         <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-border/80 bg-black shadow-2xl">
           {lesson.videoUrl ? (
-            <video
-              ref={videoRef}
+            <CustomVideoPlayer
               key={lesson.id}
               src={lesson.videoUrl}
-              poster={lesson.thumbnailUrl ?? undefined}
-              controls
-              controlsList="nodownload"
-              onTimeUpdate={handleTimeUpdate}
-              onSeeking={handleSeeking}
+              poster={lesson.thumbnailUrl}
+              title={lesson.title}
+              restrictForwardSeek={!hasWatchedFullVideo}
+              onForwardSeekBlocked={handleForwardSeekBlocked}
               onEnded={handleVideoEnded}
-              className="size-full object-contain"
             />
           ) : lesson.thumbnailUrl ? (
             <div className="relative size-full">

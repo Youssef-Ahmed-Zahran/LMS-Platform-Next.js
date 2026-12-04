@@ -4,11 +4,7 @@ import { s3 } from "@/lib/S3Client";
 import ip from "@arcjet/ip";
 import { DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
-
-const deleteRequestSchema = z.object({
-  key: z.string().min(1, "File key is required"),
-});
+import { s3DeleteRequestSchema } from "@/schemas";
 
 // Configure Arcjet protection rules for delete operations:
 // 1. Base shield (DDoS / attacks) from lib/arcjet.ts
@@ -54,7 +50,7 @@ export async function POST(req: NextRequest) {
 
     // ── 3. Validate request payload ────────────────────────────────────────
     const body = await req.json();
-    const validation = deleteRequestSchema.safeParse(body);
+    const validation = s3DeleteRequestSchema.safeParse(body);
 
     if (!validation.success) {
       return NextResponse.json(
@@ -64,6 +60,15 @@ export async function POST(req: NextRequest) {
     }
 
     const { key } = validation.data;
+
+    if (key.startsWith("http://") || key.startsWith("https://")) {
+      return NextResponse.json({
+        success: true,
+        message: "External media reference cleared",
+        key,
+      });
+    }
+
     const bucketName = process.env.NEXT_PUBLIC_S3_BUCKET_NAME_IMAGES;
 
     if (!bucketName) {
