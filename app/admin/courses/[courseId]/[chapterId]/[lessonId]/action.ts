@@ -4,7 +4,7 @@ import { requireAdminAction } from "@/app/data/admin/require-admin";
 import arcjet, { slidingWindow, request } from "@/lib/arcjet";
 import { prisma } from "@/lib/db";
 import { tryCatch } from "@/hooks/try-catch";
-import { LessonEditSchema, LessonEditSchemaInput } from "@/schemas/zodSchemas";
+import { LessonEditSchema, LessonEditSchemaInput } from "@/schemas";
 import { ApiResponse } from "@/types";
 import { revalidatePath, updateTag } from "next/cache";
 

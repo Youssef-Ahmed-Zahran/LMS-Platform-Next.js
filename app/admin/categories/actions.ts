@@ -5,7 +5,7 @@ import slugify from "slugify";
 import { requireAdminAction } from "@/app/data/admin/require-admin";
 import { tryCatch } from "@/hooks/try-catch";
 import { prisma } from "@/lib/db";
-import { CategorySchema } from "@/schemas/zodSchemas";
+import { CategorySchema } from "@/schemas";
 import { ApiResponse } from "@/types";
 
 export async function createCategory(

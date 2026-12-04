@@ -5,7 +5,7 @@ import { requireAdminAction } from "@/app/data/admin/require-admin";
 import arcjet, { request, slidingWindow } from "@/lib/arcjet";
 import { prisma } from "@/lib/db";
 import { stripe } from "@/lib/stripe";
-import { CourseSchema, CourseSchemaInput } from "@/schemas/zodSchemas";
+import { CourseSchema, CourseSchemaInput } from "@/schemas";
 import { ApiResponse } from "@/types";
 import { revalidatePath, updateTag } from "next/cache";
 

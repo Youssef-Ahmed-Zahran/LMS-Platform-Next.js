@@ -5,16 +5,7 @@ import ip from "@arcjet/ip";
 import { UploadPartCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
-
-const partsSchema = z.object({
-  fileKey: z.string().min(1, "File key is required"),
-  uploadId: z.string().min(1, "Upload ID is required"),
-  partNumbers: z
-    .array(z.number().int().min(1).max(10000))
-    .min(1)
-    .max(500, "Maximum 500 parts per request"),
-});
+import { s3MultipartPartsSchema } from "@/schemas";
 
 const partsArcjet = arcjet
   .withRule(slidingWindow({ mode: "LIVE", interval: "1m", max: 60 }));
@@ -48,7 +39,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const validation = partsSchema.safeParse(body);
+    const validation = s3MultipartPartsSchema.safeParse(body);
     if (!validation.success) {
       return NextResponse.json(
         { error: validation.error.issues[0]?.message || "Invalid payload" },

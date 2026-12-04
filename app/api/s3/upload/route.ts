@@ -6,9 +6,7 @@ import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { NextRequest, NextResponse } from "next/server";
 import { v4 as uuidv4 } from "uuid";
-import { z } from "zod";
-
-const MAX_SIZE = 10 * 1024 * 1024; // 10 MB
+import { MAX_IMAGE_UPLOAD_SIZE, s3PresignedImageSchema } from "@/schemas";
 
 const ALLOWED_TYPES = new Set([
   "image/jpeg",
@@ -16,12 +14,6 @@ const ALLOWED_TYPES = new Set([
   "image/webp",
   "image/gif",
 ]);
-
-const presignedSchema = z.object({
-  fileName: z.string().min(1, "File name is required"),
-  contentType: z.string().min(1, "Content type is required"),
-  size: z.number().max(MAX_SIZE, "File size exceeds the 10 MB limit"),
-});
 
 // Configure Arcjet protection rules for uploads:
 // 1. Base shield (DDoS / attacks) from lib/arcjet.ts
@@ -94,7 +86,7 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      if (file.size > MAX_SIZE) {
+      if (file.size > MAX_IMAGE_UPLOAD_SIZE) {
         return NextResponse.json(
           { error: "File size exceeds the 10 MB limit." },
           { status: 400 }
@@ -127,7 +119,7 @@ return NextResponse.json({
 
     // ── 3B. JSON Payload (Presigned URL request) ───────────────────────────
     const body = await req.json();
-    const validation = presignedSchema.safeParse(body);
+    const validation = s3PresignedImageSchema.safeParse(body);
 
     if (!validation.success) {
       return NextResponse.json(

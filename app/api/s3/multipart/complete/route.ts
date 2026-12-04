@@ -3,20 +3,7 @@ import { s3 } from "@/lib/S3Client";
 import { CompleteMultipartUploadCommand, GetObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
-
-const completeSchema = z.object({
-  fileKey: z.string().min(1, "File key is required"),
-  uploadId: z.string().min(1, "Upload ID is required"),
-  parts: z
-    .array(
-      z.object({
-        PartNumber: z.number().int().min(1),
-        ETag: z.string().min(1),
-      })
-    )
-    .min(1, "At least one part is required"),
-});
+import { s3MultipartCompleteSchema } from "@/schemas";
 
 export async function POST(req: NextRequest) {
   try {
@@ -32,7 +19,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const validation = completeSchema.safeParse(body);
+    const validation = s3MultipartCompleteSchema.safeParse(body);
     if (!validation.success) {
       return NextResponse.json(
         { error: validation.error.issues[0]?.message || "Invalid payload" },

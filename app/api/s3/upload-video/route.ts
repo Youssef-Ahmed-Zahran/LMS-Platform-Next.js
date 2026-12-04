@@ -6,9 +6,7 @@ import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { NextRequest, NextResponse } from "next/server";
 import { v4 as uuidv4 } from "uuid";
-import { z } from "zod";
-
-const MAX_SIZE = 5 * 1024 * 1024 * 1024; // 5 GB
+import { s3PresignedVideoSchema } from "@/schemas";
 
 const ALLOWED_TYPES = new Set([
   "video/mp4",
@@ -18,12 +16,6 @@ const ALLOWED_TYPES = new Set([
   "video/x-msvideo",
   "video/x-matroska",
 ]);
-
-const presignedSchema = z.object({
-  fileName: z.string().min(1, "File name is required"),
-  contentType: z.string().min(1, "Content type is required"),
-  size: z.number().max(MAX_SIZE, "File size exceeds the 5 GB limit"),
-});
 
 const uploadArcjet = arcjet
   .withRule(slidingWindow({ mode: "LIVE", interval: "1m", max: 5 }));
@@ -66,7 +58,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const validation = presignedSchema.safeParse(body);
+    const validation = s3PresignedVideoSchema.safeParse(body);
 
     if (!validation.success) {
       return NextResponse.json(

@@ -2,12 +2,7 @@ import { requireAdmin } from "@/app/data/admin/require-admin";
 import { s3 } from "@/lib/S3Client";
 import { AbortMultipartUploadCommand } from "@aws-sdk/client-s3";
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
-
-const abortSchema = z.object({
-  fileKey: z.string().min(1, "File key is required"),
-  uploadId: z.string().min(1, "Upload ID is required"),
-});
+import { s3MultipartAbortSchema } from "@/schemas";
 
 export async function POST(req: NextRequest) {
   try {
@@ -23,7 +18,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const validation = abortSchema.safeParse(body);
+    const validation = s3MultipartAbortSchema.safeParse(body);
     if (!validation.success) {
       return NextResponse.json(
         { error: validation.error.issues[0]?.message || "Invalid payload" },

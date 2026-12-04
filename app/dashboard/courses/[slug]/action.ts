@@ -1,28 +1,17 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
-import { z } from "zod";
 import { requireUser } from "@/app/data/user/require-user";
 import { checkIfCourseBought } from "@/app/data/user/user-is-enrolled";
 import { tryCatch } from "@/hooks/try-catch";
 import arcjet, { request, slidingWindow } from "@/lib/arcjet";
 import { prisma } from "@/lib/db";
-import type { ApiResponse } from "@/types";
+import { MarkLessonSchema } from "@/schemas";
+import type { ApiResponse, MarkLessonCompleteResult } from "@/types";
 
 const markLessonArcjet = arcjet.withRule(
   slidingWindow({ mode: "LIVE", interval: "1m", max: 30 })
 );
-
-const MarkLessonSchema = z.object({
-  lessonId: z.string().min(1, "Lesson ID is required."),
-  courseSlug: z.string().min(1, "Course slug is required."),
-});
-
-export type MarkLessonCompleteResult = {
-  chapterCompleted: boolean;
-  courseCompleted: boolean;
-  nextLessonId: string | null;
-};
 
 export async function markLessonCompleteAction(
   lessonId: string,

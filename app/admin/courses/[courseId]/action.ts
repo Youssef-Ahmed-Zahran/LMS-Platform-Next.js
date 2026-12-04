@@ -9,7 +9,7 @@ import {
   ChapterSchema,
   CourseSchema,
   CourseSchemaInput,
-} from "@/schemas/zodSchemas";
+} from "@/schemas";
 import { ApiResponse } from "@/types";
 import { revalidatePath, updateTag } from "next/cache";
 

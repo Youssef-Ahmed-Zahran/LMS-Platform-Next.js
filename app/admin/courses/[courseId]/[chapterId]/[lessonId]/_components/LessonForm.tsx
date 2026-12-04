@@ -26,8 +26,8 @@ import {
   LessonEditSchema,
   LessonEditSchemaInput,
   LessonEditSchemaType,
-} from "@/schemas/zodSchemas";
-import type { AdminLesson } from "@/app/data/admin/admin-get-lesson";
+} from "@/schemas";
+import type { AdminLesson } from "@/types";
 
 interface LessonFormProps {
   lesson: AdminLesson;

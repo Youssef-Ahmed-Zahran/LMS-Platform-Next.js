@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { updateCourse } from "@/app/admin/courses/[courseId]/action";
 import { CategorySelectField } from "@/app/admin/courses/_components/CategorySelectField";
 import { CreateCourse } from "@/app/admin/courses/create/actions";
-import type { AdminCourseWithChapters } from "@/app/data/admin/admin-get-course";
+import type { AdminCourseWithChapters } from "@/types";
 import { Uploader } from "@/components/file-uploader/Uploader";
 import RichTextEditor from "@/components/rich-text-editor/Editor";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -40,7 +40,7 @@ import {
   CourseSchemaType,
   courseLevels,
   courseStatus,
-} from "@/schemas/zodSchemas";
+} from "@/schemas";
 
 interface CourseFormProps {
   categories: string[];

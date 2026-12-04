@@ -7,7 +7,7 @@ import {
   createCategory,
   deleteCategory,
 } from "@/app/admin/categories/actions";
-import type { AdminCategoryItem } from "@/app/data/course/get-categories";
+import type { AdminCategoryItem } from "@/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
