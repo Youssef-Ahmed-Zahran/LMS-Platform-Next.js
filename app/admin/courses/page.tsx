@@ -1,37 +1,37 @@
-import { buttonVariants } from "@/components/ui/button";
-import Link from "next/link";
-import { adminGetCourses } from "@/app/data/admin/admin-get-courses";
-import { AdminCourseCard } from "./_components/AdminCourseCard";
-import { BookOpen, Plus } from "lucide-react";
 import { Suspense } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import Link from "next/link";
+import { BookOpen, Plus } from "lucide-react";
+import { adminGetCourses } from "@/app/data/admin/admin-get-courses";
+import { getCategories } from "@/app/data/course/get-categories";
+import { CoursesGridShell } from "@/components/courses/CoursesGridShell";
+import { CoursesGridSkeleton } from "@/components/courses/CoursesGridSkeleton";
+import { buttonVariants } from "@/components/ui/button";
+import {
+  DEFAULT_COURSES_PAGE_SIZE,
+  parseCourseFilterParams,
+} from "@/lib/course-filters";
+import { AdminCourseCard } from "./_components/AdminCourseCard";
 
-function CoursesSkeleton() {
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      {Array.from({ length: 6 }).map((_, i) => (
-        <Card key={i} className="overflow-hidden flex flex-col h-full border">
-          <Skeleton className="aspect-video w-full rounded-none" />
-          <CardContent className="flex flex-col gap-2 flex-1 pt-4 pb-2">
-            <Skeleton className="h-4 w-3/4" />
-            <Skeleton className="h-3 w-full" />
-            <Skeleton className="h-3 w-2/3" />
-          </CardContent>
-          <CardFooter className="flex items-center justify-between pt-2 pb-4 px-4 border-t">
-            <Skeleton className="h-3 w-24" />
-            <Skeleton className="h-3 w-16" />
-          </CardFooter>
-        </Card>
-      ))}
-    </div>
-  );
+interface AdminCoursesPageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-async function CourseList() {
-  const courses = await adminGetCourses();
+async function CourseList({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const rawParams = await searchParams;
+  const filters = parseCourseFilterParams(rawParams);
 
-  if (!courses || courses.length === 0) {
+  const [paginated, dbCategories] = await Promise.all([
+    adminGetCourses(filters, DEFAULT_COURSES_PAGE_SIZE),
+    getCategories(),
+  ]);
+
+  if (!paginated) return null;
+
+  if (paginated.totalCatalogCount === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20 gap-4 text-center">
         <div className="rounded-full bg-muted p-4">
@@ -52,15 +52,31 @@ async function CourseList() {
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      {courses.map((course, index) => (
-        <AdminCourseCard key={course.id} course={course} priority={index === 0} />
+    <CoursesGridShell
+      categories={dbCategories.map((c) => c.name)}
+      filters={filters}
+      totalCatalogCount={paginated.totalCatalogCount}
+      totalItems={paginated.totalItems}
+      totalPages={paginated.totalPages}
+      currentPage={paginated.currentPage}
+      startIndex={paginated.startIndex}
+      endIndex={paginated.endIndex}
+      resetHref="/admin/courses"
+      showPriceSort
+      showStatusFilter
+    >
+      {paginated.items.map((course, index) => (
+        <AdminCourseCard
+          key={course.id}
+          course={course}
+          priority={index === 0}
+        />
       ))}
-    </div>
+    </CoursesGridShell>
   );
 }
 
-export default function CoursesPage() {
+export default function CoursesPage({ searchParams }: AdminCoursesPageProps) {
   return (
     <>
       <div className="flex items-center justify-between">
@@ -76,8 +92,8 @@ export default function CoursesPage() {
         </Link>
       </div>
 
-      <Suspense fallback={<CoursesSkeleton />}>
-        <CourseList />
+      <Suspense fallback={<CoursesGridSkeleton />}>
+        <CourseList searchParams={searchParams} />
       </Suspense>
     </>
   );

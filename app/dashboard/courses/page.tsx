@@ -1,37 +1,35 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { BookOpen, Compass } from "lucide-react";
+import { getCategories } from "@/app/data/course/get-categories";
 import { getEnrolledCourses } from "@/app/data/user/get-enrolled-courses";
+import { CoursesGridShell } from "@/components/courses/CoursesGridShell";
+import { CoursesGridSkeleton } from "@/components/courses/CoursesGridSkeleton";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import {
+  DEFAULT_COURSES_PAGE_SIZE,
+  parseCourseFilterParams,
+} from "@/lib/course-filters";
 import { EnrolledCourseCard } from "./_components/EnrolledCourseCard";
 
-function EnrolledCoursesSkeleton() {
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      {Array.from({ length: 6 }).map((_, i) => (
-        <Card key={i} className="overflow-hidden flex flex-col h-full border">
-          <Skeleton className="aspect-video w-full rounded-none" />
-          <CardContent className="flex flex-col gap-2.5 flex-1 pt-4 pb-3">
-            <Skeleton className="h-4 w-3/4" />
-            <Skeleton className="h-3 w-full" />
-            <Skeleton className="h-3 w-2/3" />
-            <Skeleton className="h-2 w-full mt-2" />
-          </CardContent>
-          <CardFooter className="pt-2 pb-4 px-4 border-t">
-            <Skeleton className="h-9 w-full rounded-md" />
-          </CardFooter>
-        </Card>
-      ))}
-    </div>
-  );
+interface EnrolledCoursesPageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-async function EnrolledCoursesList() {
-  const courses = await getEnrolledCourses();
+async function EnrolledCoursesList({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const rawParams = await searchParams;
+  const filters = parseCourseFilterParams(rawParams);
 
-  if (courses.length === 0) {
+  const [paginated, dbCategories] = await Promise.all([
+    getEnrolledCourses(filters, DEFAULT_COURSES_PAGE_SIZE),
+    getCategories(),
+  ]);
+
+  if (paginated.totalCatalogCount === 0) {
     return (
       <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-20 px-4 gap-4 text-center">
         <div className="rounded-full bg-muted p-4">
@@ -53,19 +51,34 @@ async function EnrolledCoursesList() {
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      {courses.map((course, index) => (
+    <CoursesGridShell
+      categories={dbCategories.map((c) => c.name)}
+      filters={filters}
+      totalCatalogCount={paginated.totalCatalogCount}
+      totalItems={paginated.totalItems}
+      totalPages={paginated.totalPages}
+      currentPage={paginated.currentPage}
+      startIndex={paginated.startIndex}
+      endIndex={paginated.endIndex}
+      resetHref="/dashboard/courses"
+      emptyFilteredTitle="No enrolled courses match your filters"
+      emptyFilteredDescription="Try adjusting your search, category, level, or progress filter."
+      showProgressFilter
+    >
+      {paginated.items.map((course, index) => (
         <EnrolledCourseCard
           key={course.id}
           course={course}
           priority={index === 0}
         />
       ))}
-    </div>
+    </CoursesGridShell>
   );
 }
 
-export default function EnrolledCoursesPage() {
+export default function EnrolledCoursesPage({
+  searchParams,
+}: EnrolledCoursesPageProps) {
   return (
     <div className="container mx-auto px-4 md:px-6 lg:px-8 py-8 md:py-12 space-y-8">
       <div className="relative rounded-3xl border border-border/80 bg-card/70 backdrop-blur-md p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 overflow-hidden">
@@ -97,8 +110,8 @@ export default function EnrolledCoursesPage() {
         </Link>
       </div>
 
-      <Suspense fallback={<EnrolledCoursesSkeleton />}>
-        <EnrolledCoursesList />
+      <Suspense fallback={<CoursesGridSkeleton />}>
+        <EnrolledCoursesList searchParams={searchParams} />
       </Suspense>
     </div>
   );
