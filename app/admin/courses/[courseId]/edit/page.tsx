@@ -1,7 +1,8 @@
 import { adminGetCourse } from "@/app/data/admin/admin-get-course";
+import { getCategories } from "@/app/data/course/get-categories";
 import { notFound } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { EditCourseForm } from "../_components/EditCourseForm";
+import { CourseForm } from "@/app/admin/courses/_components/CourseForm";
 import { CourseStructure } from "../_components/CourseStructure";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -50,7 +51,10 @@ async function EditCourseContent({
   params: Promise<{ courseId: string }>;
 }) {
   const { courseId } = await params;
-  const course = await adminGetCourse(courseId);
+  const [course, categories] = await Promise.all([
+    adminGetCourse(courseId),
+    getCategories(),
+  ]);
 
   if (!course) notFound();
 
@@ -125,7 +129,10 @@ async function EditCourseContent({
         </TabsList>
 
         <TabsContent value="details">
-          <EditCourseForm course={course} />
+          <CourseForm
+            course={course}
+            categories={categories.map((c) => c.name)}
+          />
         </TabsContent>
 
         <TabsContent value="structure">

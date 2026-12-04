@@ -224,6 +224,11 @@ export function CourseStructure({ course }: CourseStructureProps) {
                 onChapterDeleted={(id) =>
                   setChapters((prev) => prev.filter((c) => c.id !== id))
                 }
+                onChapterUpdated={(id, title) =>
+                  setChapters((prev) =>
+                    prev.map((c) => (c.id === id ? { ...c, title } : c)),
+                  )
+                }
               />
             ))}
           </SortableContext>

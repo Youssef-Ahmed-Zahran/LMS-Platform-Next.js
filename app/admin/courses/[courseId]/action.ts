@@ -5,7 +5,11 @@ import arcjet, { request, slidingWindow } from "@/lib/arcjet";
 import { prisma } from "@/lib/db";
 import { stripe } from "@/lib/stripe";
 import { tryCatch } from "@/hooks/try-catch";
-import { CourseSchema, CourseSchemaInput } from "@/schemas/zodSchemas";
+import {
+  ChapterSchema,
+  CourseSchema,
+  CourseSchemaInput,
+} from "@/schemas/zodSchemas";
 import { ApiResponse } from "@/types";
 import { revalidatePath, updateTag } from "next/cache";
 
@@ -90,7 +94,10 @@ export async function updateCourse(
   updateTag("public-courses-list");
   updateTag(`public-course:${existing.slug}`);
   updateTag(`public-course:${validation.data.slug}`);
+  updateTag("categories");
+  updateTag("dashboard-stats");
   revalidatePath(`/admin/courses`);
+  revalidatePath("/admin/categories");
   revalidatePath(`/admin/courses/${courseId}/edit`);
   revalidatePath("/courses");
   return { status: "success", message: "Course updated successfully!", data: { id: courseId } };
@@ -108,13 +115,20 @@ export async function deleteCourse(courseId: string): Promise<ApiResponse<null>>
   if (!existing) return { status: "error", message: "Course not found." };
 
   const { error } = await tryCatch(prisma.course.delete({ where: { id: courseId } }));
-  if (error) return { status: "error", message: "Failed to delete course." };
+  if (error) {
+    console.error("[deleteCourse] Failed to delete course:", error);
+    return { status: "error", message: "Failed to delete course." };
+  }
 
   updateTag(`course:${courseId}`);
   updateTag(`courses-list:${session.user.id}`);
   updateTag("public-courses-list");
   updateTag(`public-course:${existing.slug}`);
+  updateTag("categories");
+  updateTag("dashboard-stats");
+  updateTag("enrollment-stats");
   revalidatePath("/admin/courses");
+  revalidatePath("/admin/categories");
   revalidatePath("/courses");
   return { status: "success", message: "Course deleted successfully!", data: null };
 }
@@ -145,6 +159,64 @@ export async function createChapter(courseId: string, title: string): Promise<Ap
   updateTag(`course:${courseId}`);
   revalidatePath(`/admin/courses/${courseId}/edit`);
   return { status: "success", message: "Chapter created!", data: { id: chapter.id } };
+}
+
+// ── Update Chapter ─────────────────────────────────────────────────────────
+export async function updateChapter(
+  courseId: string,
+  chapterId: string,
+  title: string
+): Promise<ApiResponse<{ id: string; title: string }>> {
+  const adminCheck = await requireAdminAction();
+  if (!adminCheck.authorized) return adminCheck.error;
+  const { session } = adminCheck;
+
+  const trimmedTitle = title.trim();
+  const validation = ChapterSchema.safeParse({ title: trimmedTitle });
+  if (!validation.success) {
+    return {
+      status: "error",
+      message: validation.error.issues[0]?.message ?? "Invalid chapter title.",
+    };
+  }
+
+  const { data: course } = await tryCatch(
+    prisma.course.findUnique({
+      where: { id: courseId, userId: session.user.id },
+      select: { id: true, slug: true },
+    })
+  );
+  if (!course) return { status: "error", message: "Course not found." };
+
+  const { data: chapter, error } = await tryCatch(
+    prisma.chapter.update({
+      where: { id: chapterId, courseId },
+      data: { title: validation.data.title },
+      select: {
+        id: true,
+        title: true,
+        lessons: { select: { id: true } },
+      },
+    })
+  );
+  if (error || !chapter) {
+    return { status: "error", message: "Failed to update chapter." };
+  }
+
+  updateTag(`course:${courseId}`);
+  updateTag(`public-course:${course.slug}`);
+  updateTag(`course-sidebar:${course.slug}`);
+  for (const lesson of chapter.lessons) {
+    updateTag(`lesson:${lesson.id}`);
+  }
+  revalidatePath(`/admin/courses/${courseId}/edit`);
+  revalidatePath(`/courses/${course.slug}`);
+
+  return {
+    status: "success",
+    message: "Chapter updated!",
+    data: { id: chapter.id, title: chapter.title },
+  };
 }
 
 // ── Reorder Chapters ───────────────────────────────────────────────────────

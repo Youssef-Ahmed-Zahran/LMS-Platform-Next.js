@@ -162,7 +162,10 @@ export async function CreateCourse(
   updateTag(`courses-list:${session.user.id}`);
   updateTag("public-courses-list");
   updateTag(`public-course:${course.slug}`);
+  updateTag("categories");
+  updateTag("dashboard-stats");
   revalidatePath("/admin/courses");
+  revalidatePath("/admin/categories");
   revalidatePath("/courses");
 
   return {
