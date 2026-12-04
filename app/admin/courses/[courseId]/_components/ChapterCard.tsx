@@ -17,31 +17,12 @@ import {
 } from "@dnd-kit/sortable";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { CSS } from "@dnd-kit/utilities";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  ChapterSchema,
-  LessonSchema,
-  type ChapterSchemaType,
-  type LessonSchemaType,
-} from "@/schemas/zodSchemas";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import {
   AlertDialog,
@@ -57,8 +38,6 @@ import {
 import {
   GripVertical,
   ChevronDown,
-  Pencil,
-  Plus,
   Trash2,
   Loader2,
   BookOpen,
@@ -66,13 +45,13 @@ import {
 import { toast } from "sonner";
 import {
   deleteChapter,
-  updateChapter,
-  createLesson,
   reorderLessons,
 } from "@/app/admin/courses/[courseId]/action";
-import type { AdminCourseWithChapters } from "@/app/data/admin/admin-get-course";
+import type { AdminCourseWithChapters } from "@/types";
 import { cn } from "cn";
 import { LessonItem, type Lesson } from "./LessonItem";
+import { EditChapterDialog } from "./EditChapterDialog";
+import { AddLessonDialog } from "./AddLessonDialog";
 
 export type Chapter = AdminCourseWithChapters["chapters"][number] & {
   lessons: Lesson[];
@@ -85,132 +64,6 @@ export interface ChapterCardProps {
   onChapterUpdated: (chapterId: string, title: string) => void;
 }
 
-interface EditChapterDialogProps {
-  chapterId: string;
-  courseId: string;
-  currentTitle: string;
-  onUpdated: (title: string) => void;
-}
-
-function EditChapterDialog({
-  chapterId,
-  courseId,
-  currentTitle,
-  onUpdated,
-}: EditChapterDialogProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
-
-  const {
-    register,
-    handleSubmit,
-    reset,
-    setError,
-    formState: { errors },
-  } = useForm<ChapterSchemaType>({
-    resolver: zodResolver(ChapterSchema),
-    defaultValues: { title: currentTitle },
-  });
-
-  const onSubmit = (data: ChapterSchemaType) => {
-    const trimmedTitle = data.title.trim();
-    if (!trimmedTitle) {
-      setError("title", { message: "Chapter title is required" });
-      return;
-    }
-
-    if (trimmedTitle === currentTitle) {
-      setIsOpen(false);
-      return;
-    }
-
-    startTransition(async () => {
-      const res = await updateChapter(courseId, chapterId, trimmedTitle);
-      if (res.status === "success") {
-        toast.success(res.message);
-        onUpdated(res.data.title);
-        setIsOpen(false);
-      } else {
-        toast.error(res.message);
-      }
-    });
-  };
-
-  return (
-    <Dialog
-      open={isOpen}
-      onOpenChange={(open) => {
-        setIsOpen(open);
-        reset({ title: currentTitle });
-      }}
-    >
-      <DialogTrigger
-        render={
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="size-7 text-muted-foreground hover:text-primary"
-            aria-label={`Edit chapter "${currentTitle}"`}
-          >
-            <Pencil className="size-3.5" />
-          </Button>
-        }
-      />
-      <DialogContent>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <DialogHeader>
-            <DialogTitle>Edit Chapter Name</DialogTitle>
-            <DialogDescription>
-              Update the title for chapter &quot;{currentTitle}&quot;.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-2">
-            <Label htmlFor={`edit-chapter-title-${chapterId}`}>
-              Chapter Title
-            </Label>
-            <Input
-              id={`edit-chapter-title-${chapterId}`}
-              placeholder="e.g. Introduction & Setup"
-              disabled={isPending}
-              autoFocus
-              {...register("title")}
-            />
-            {errors.title && (
-              <p className="text-xs text-destructive">{errors.title.message}</p>
-            )}
-          </div>
-
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={isPending}
-              onClick={() => {
-                setIsOpen(false);
-                reset({ title: currentTitle });
-              }}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={isPending}>
-              {isPending ? (
-                <>
-                  <Loader2 className="size-4 animate-spin mr-2" />
-                  Saving...
-                </>
-              ) : (
-                "Save Changes"
-              )}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
 export function ChapterCard({
   chapter,
   courseId,
@@ -218,9 +71,7 @@ export function ChapterCard({
   onChapterUpdated,
 }: ChapterCardProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [isAddLessonOpen, setIsAddLessonOpen] = useState(false);
   const [lessons, setLessons] = useState<Lesson[]>(chapter.lessons);
-  const [isCreatingLesson, startCreateLesson] = useTransition();
   const [isDeletingChapter, startDeleteChapter] = useTransition();
 
   const sensors = useSensors(useSensor(PointerSensor));
@@ -239,45 +90,6 @@ export function ChapterCard({
     transition,
   };
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<LessonSchemaType>({
-    resolver: zodResolver(LessonSchema),
-    defaultValues: {
-      title: "",
-    },
-  });
-
-  // ── Create Lesson via React Hook Form + Zod ──────────────────────────────
-  const handleCreateLesson = (data: LessonSchemaType) => {
-    startCreateLesson(async () => {
-      const res = await createLesson(courseId, chapter.id, data.title.trim());
-      if (res.status === "success") {
-        toast.success(res.message);
-        setLessons((prev) => [
-          ...prev,
-          {
-            id: res.data.id,
-            title: data.title.trim(),
-            description: null,
-            thumbnailKey: null,
-            thumbnailUrl: null,
-            videoKey: null,
-            position: prev.length,
-          },
-        ]);
-        reset();
-        setIsAddLessonOpen(false);
-      } else {
-        toast.error(res.message);
-      }
-    });
-  };
-
-  // ── Reorder Lessons via DnD ────────────────────────────────────────────────
   const handleLessonDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
@@ -300,7 +112,6 @@ export function ChapterCard({
     });
   };
 
-  // ── Delete Chapter ─────────────────────────────────────────────────────────
   const handleDeleteChapter = () => {
     startDeleteChapter(async () => {
       const res = await deleteChapter(courseId, chapter.id);
@@ -323,9 +134,7 @@ export function ChapterCard({
       )}
     >
       <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-        {/* ── Chapter header ── */}
         <div className="flex items-center gap-2 px-4 py-3">
-          {/* Drag handle */}
           <button
             {...attributes}
             {...listeners}
@@ -345,7 +154,6 @@ export function ChapterCard({
             {lessons.length} {lessons.length === 1 ? "lesson" : "lessons"}
           </Badge>
 
-          {/* Edit chapter name */}
           <EditChapterDialog
             chapterId={chapter.id}
             courseId={courseId}
@@ -353,7 +161,6 @@ export function ChapterCard({
             onUpdated={(title) => onChapterUpdated(chapter.id, title)}
           />
 
-          {/* Delete chapter */}
           <AlertDialog>
             <AlertDialogTrigger
               render={
@@ -401,7 +208,6 @@ export function ChapterCard({
             </AlertDialogContent>
           </AlertDialog>
 
-          {/* Collapsible trigger */}
           <CollapsibleTrigger
             render={
               <Button variant="ghost" size="icon" className="size-7">
@@ -416,7 +222,6 @@ export function ChapterCard({
           />
         </div>
 
-        {/* ── Lessons list ── */}
         <CollapsibleContent>
           <div className="border-t px-4 py-3 flex flex-col gap-2">
             {lessons.length === 0 ? (
@@ -449,84 +254,16 @@ export function ChapterCard({
               </DndContext>
             )}
 
-            {/* Add Lesson Modal Trigger */}
             <div className="mt-1">
-              <Dialog
-                open={isAddLessonOpen}
-                onOpenChange={(open) => {
-                  setIsAddLessonOpen(open);
-                  if (!open) reset();
-                }}
-              >
-                <DialogTrigger
-                  render={
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="w-full border-dashed gap-1.5 text-xs h-8"
-                    >
-                      <Plus className="size-3.5" />
-                      Add Lesson
-                    </Button>
-                  }
-                />
-                <DialogContent>
-                  <form
-                    onSubmit={handleSubmit(handleCreateLesson)}
-                    className="space-y-4"
-                  >
-                    <DialogHeader>
-                      <DialogTitle>Add New Lesson</DialogTitle>
-                      <DialogDescription>
-                        Add a new lesson to chapter &quot;{chapter.title}&quot;.
-                      </DialogDescription>
-                    </DialogHeader>
-
-                    <div className="space-y-2">
-                      <Label htmlFor={`lesson-title-${chapter.id}`}>
-                        Lesson Title
-                      </Label>
-                      <Input
-                        id={`lesson-title-${chapter.id}`}
-                        placeholder="e.g. Installing Dependencies"
-                        disabled={isCreatingLesson}
-                        autoFocus
-                        {...register("title")}
-                      />
-                      {errors.title && (
-                        <p className="text-xs text-destructive">
-                          {errors.title.message}
-                        </p>
-                      )}
-                    </div>
-
-                    <DialogFooter>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        disabled={isCreatingLesson}
-                        onClick={() => {
-                          setIsAddLessonOpen(false);
-                          reset();
-                        }}
-                      >
-                        Cancel
-                      </Button>
-                      <Button type="submit" disabled={isCreatingLesson}>
-                        {isCreatingLesson ? (
-                          <>
-                            <Loader2 className="size-4 animate-spin mr-2" />
-                            Creating...
-                          </>
-                        ) : (
-                          "Create Lesson"
-                        )}
-                      </Button>
-                    </DialogFooter>
-                  </form>
-                </DialogContent>
-              </Dialog>
+              <AddLessonDialog
+                courseId={courseId}
+                chapterId={chapter.id}
+                chapterTitle={chapter.title}
+                nextPosition={lessons.length}
+                onCreated={(lesson) =>
+                  setLessons((prev) => [...prev, lesson])
+                }
+              />
             </div>
           </div>
         </CollapsibleContent>
