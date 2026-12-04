@@ -13,7 +13,7 @@ import {
   ShoppingCartIcon,
   UsersIcon,
 } from "lucide-react";
-import { DashboardStats } from "@/app/data/admin/admin-get-dashboard-stats";
+import type { DashboardStats } from "@/types";
 
 interface SectionCardsProps {
   stats: DashboardStats;

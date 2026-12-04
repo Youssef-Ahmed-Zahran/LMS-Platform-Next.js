@@ -4,7 +4,7 @@ import { SpatialTiltCard } from "@/components/ui/spatial-tilt-card";
 import { Clock, BookOpen, ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import type { PublicCourse } from "@/app/data/course/get-all-courses";
+import type { PublicCourse } from "@/types";
 import { cn } from "@/lib/utils";
 
 const levelConfig = {

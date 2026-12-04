@@ -4,18 +4,8 @@ import { cacheLife, cacheTag } from "next/cache";
 import { getCachedAdminSession } from "@/app/data/admin/require-admin";
 import { tryCatch } from "@/hooks/try-catch";
 import { prisma } from "@/lib/db";
-import { courseCategory } from "@/schemas/zodSchemas";
-
-export type CategoryItem = {
-  id: string;
-  name: string;
-  slug: string;
-};
-
-export type AdminCategoryItem = CategoryItem & {
-  courseCount: number;
-  createdAt: Date;
-};
+import { courseCategory } from "@/schemas";
+import type { AdminCategoryItem, CategoryItem } from "@/types";
 
 /**
  * Fetches all available course categories, merging persisted `Category` rows

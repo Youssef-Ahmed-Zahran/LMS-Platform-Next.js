@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { ChevronDown, Lock, PlayCircle } from "lucide-react";
 import Image from "next/image";
-import type { PublicChapter } from "@/app/data/course/get-all-course";
+import type { PublicChapter } from "@/types";
 
 interface CourseCurriculumProps {
   chapters: PublicChapter[];

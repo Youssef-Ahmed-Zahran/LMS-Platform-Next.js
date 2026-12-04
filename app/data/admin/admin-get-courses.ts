@@ -17,22 +17,7 @@ import {
   buildCourseOrderBy,
   buildCourseWhere,
 } from "@/lib/server-course-queries";
-
-export type AdminCourse = {
-  id: string;
-  title: string;
-  smallDescription: string;
-  fileKey: string;
-  imageUrl?: string | null;
-  price: number;
-  duration: number;
-  level: string;
-  category: string;
-  slug: string;
-  status: string;
-  createdAt: Date;
-  _count: { chapters: number };
-};
+import type { AdminCourse } from "@/types";
 
 // ── Cached DB + presigned-URL fetch ──────────────────────────────────────────
 // Runs filtering, sorting, counting, and pagination directly in PostgreSQL.

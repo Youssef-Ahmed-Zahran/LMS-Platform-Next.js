@@ -4,13 +4,7 @@ import { getCachedAdminSession } from "@/app/data/admin/require-admin";
 import { tryCatch } from "@/hooks/try-catch";
 import { prisma } from "@/lib/db";
 import { cacheLife, cacheTag } from "next/cache";
-
-export type DashboardStats = {
-  totalSignups: number;
-  totalCustomers: number;
-  totalCourses: number;
-  totalLessons: number;
-};
+import type { DashboardStats } from "@/types";
 
 // ── Cached aggregation query ──────────────────────────────────────────────────
 // Runs four parallel counts in a single $transaction for efficiency.

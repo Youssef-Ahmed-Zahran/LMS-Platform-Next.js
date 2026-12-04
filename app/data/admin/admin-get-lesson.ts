@@ -3,12 +3,9 @@ import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/db";
 import { getCachedAdminSession } from "./require-admin";
 import { getImageUrl } from "@/lib/get-image-url";
+import type { AdminLesson } from "@/types";
 
-export type AdminLesson = NonNullable<
-  Awaited<ReturnType<typeof fetchLessonWithVideo>>
->;
-
-async function fetchLessonWithVideo(id: string) {
+async function fetchLessonWithVideo(id: string): Promise<AdminLesson | null> {
   "use cache";
   cacheTag(`lesson:${id}`);
   cacheLife("minutes");

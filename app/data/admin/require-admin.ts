@@ -1,7 +1,7 @@
 import "server-only";
 
 import { auth } from "@/lib/auth";
-import { ApiResponse } from "@/types";
+import type { RequireAdminActionResult } from "@/types";
 import { cacheLife } from "next/cache";
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
@@ -88,17 +88,6 @@ export async function requireAdmin(req?: Request) {
     );
   }
 }
-
-export type RequireAdminActionResult =
-  | {
-      authorized: true;
-      session: NonNullable<Awaited<ReturnType<typeof auth.api.getSession>>>;
-    }
-  | {
-      authorized: false;
-      code: "unauthorized" | "forbidden" | "session_error";
-      error: ApiResponse<never>;
-    };
 
 /**
  * Shared admin guard for Server Actions.

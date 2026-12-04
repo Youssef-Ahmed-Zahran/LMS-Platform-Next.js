@@ -36,7 +36,7 @@ import Link from "next/link";
 import { useTransition, useState } from "react";
 import { toast } from "sonner";
 import { deleteCourse } from "@/app/admin/courses/[courseId]/action";
-import type { AdminCourse } from "@/app/data/admin/admin-get-courses";
+import type { AdminCourse } from "@/types";
 import { cn } from "@/lib/utils";
 
 const statusConfig = {

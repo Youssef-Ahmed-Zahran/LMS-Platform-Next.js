@@ -3,37 +3,7 @@ import { tryCatch } from "@/hooks/try-catch";
 import { prisma } from "@/lib/db";
 import { getImageUrl } from "@/lib/get-image-url";
 import { cacheTag, cacheLife } from "next/cache";
-
-export type PublicLesson = {
-  id: string;
-  title: string;
-  description: string | null;
-  thumbnailUrl?: string | null;
-  position: number;
-};
-
-export type PublicChapter = {
-  id: string;
-  title: string;
-  position: number;
-  lessons: PublicLesson[];
-};
-
-export type PublicCourseWithChapters = {
-  id: string;
-  title: string;
-  description: string;
-  smallDescription: string;
-  fileKey: string;
-  imageUrl?: string | null;
-  price: number;
-  duration: number;
-  level: string;
-  category: string;
-  slug: string;
-  createdAt: Date;
-  chapters: PublicChapter[];
-};
+import type { PublicCourseWithChapters } from "@/types";
 
 // ── Cached DB + presigned-URL fetch ──────────────────────────────────────────
 // Only returns a PUBLISHED course by its unique slug.

@@ -6,30 +6,7 @@ import { prisma } from "@/lib/db";
 import { getImageUrl } from "@/lib/get-image-url";
 import { getCachedUser } from "@/app/data/user/require-user";
 import { checkIfCourseBought } from "@/app/data/user/user-is-enrolled";
-
-export type LessonContentData = {
-  id: string;
-  title: string;
-  description: string | null;
-  position: number;
-  videoUrl: string | null;
-  thumbnailUrl: string | null;
-  chapter: {
-    id: string;
-    title: string;
-    position: number;
-    course: {
-      id: string;
-      title: string;
-      slug: string;
-    };
-  };
-  isCompleted: boolean;
-  isLastLessonInChapter: boolean;
-  isLastLessonInCourse: boolean;
-  prevLessonId: string | null;
-  nextLessonId: string | null;
-};
+import type { LessonContentData } from "@/types";
 
 type LessonFetchResult =
   | { status: "not_found" }

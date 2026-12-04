@@ -7,7 +7,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import type { CourseSidebarData } from "@/app/data/course/get-course-sidebar-data";
+import type { CourseSidebarData } from "@/types";
 
 interface CourseWatchContextValue {
   course: CourseSidebarData;

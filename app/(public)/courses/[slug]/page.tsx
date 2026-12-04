@@ -13,7 +13,7 @@ import { CourseEnrollCard } from "./_components/CourseEnrollCard";
 import {
   getCachedCourseEnrollment,
 } from "@/app/data/user/user-is-enrolled";
-import type { PublicCourseWithChapters } from "@/app/data/course/get-all-course";
+import type { PublicCourseWithChapters } from "@/types";
 
 interface SingleCoursePageProps {
   params: Promise<{ slug: string }>;

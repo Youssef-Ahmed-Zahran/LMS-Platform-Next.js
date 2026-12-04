@@ -12,7 +12,7 @@ import {
   ProgressValue,
 } from "@/components/ui/progress";
 import { SpatialTiltCard } from "@/components/ui/spatial-tilt-card";
-import type { EnrolledCourse } from "@/app/data/user/get-enrolled-courses";
+import type { EnrolledCourse } from "@/types";
 import { useCourseProgress } from "@/hooks/use-course-progress";
 import { cn } from "@/lib/utils";
 

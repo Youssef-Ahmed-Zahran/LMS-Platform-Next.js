@@ -4,11 +4,7 @@ import { getCachedAdminSession } from "@/app/data/admin/require-admin";
 import { prisma } from "@/lib/db";
 import { cacheLife, cacheTag } from "next/cache";
 import { tryCatch } from "@/hooks/try-catch";
-
-export type EnrollmentStat = {
-  date: string; // "YYYY-MM-DD"
-  enrollments: number;
-};
+import type { EnrollmentStat } from "@/types";
 
 // ── Cached daily enrollment aggregation ──────────────────────────────────────
 // Groups ACTIVE enrollments by calendar day (UTC) for the last 90 days.

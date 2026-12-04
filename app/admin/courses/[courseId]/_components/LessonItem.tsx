@@ -18,7 +18,7 @@ import {
 import { GripVertical, Trash2, Loader2, FileVideo, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { deleteLesson } from "@/app/admin/courses/[courseId]/action";
-import type { AdminCourseWithChapters } from "@/app/data/admin/admin-get-course";
+import type { AdminCourseWithChapters } from "@/types";
 import { cn } from "cn";
 import Image from "next/image";
 import Link from "next/link";

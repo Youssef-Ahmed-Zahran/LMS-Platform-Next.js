@@ -5,33 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getCachedUser } from "@/app/data/user/require-user";
 import { checkIfCourseBought } from "@/app/data/user/user-is-enrolled";
-
-export type CourseSidebarLesson = {
-  id: string;
-  title: string;
-  position: number;
-  description: string | null;
-  lessonProgress: {
-    completed: boolean;
-  }[];
-};
-
-export type CourseSidebarChapter = {
-  id: string;
-  title: string;
-  position: number;
-  lessons: CourseSidebarLesson[];
-};
-
-export type CourseSidebarData = {
-  id: string;
-  title: string;
-  slug: string;
-  category: string;
-  level: string;
-  duration: number;
-  chapters: CourseSidebarChapter[];
-};
+import type { CourseSidebarData } from "@/types";
 
 type SidebarFetchResult =
   | { status: "not_found" }

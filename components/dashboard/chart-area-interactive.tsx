@@ -27,7 +27,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { EnrollmentStat } from "@/app/data/admin/admin-get-enrollment-stats";
+import type { EnrollmentStat } from "@/types";
 
 export const description = "An interactive enrollment area chart";
 

@@ -17,7 +17,7 @@ import {
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ChapterSchema, type ChapterSchemaType } from "@/schemas/zodSchemas";
+import { ChapterSchema, type ChapterSchemaType } from "@/schemas";
 import {
   Dialog,
   DialogContent,
@@ -36,7 +36,7 @@ import {
   createChapter,
   reorderChapters,
 } from "@/app/admin/courses/[courseId]/action";
-import type { AdminCourseWithChapters } from "@/app/data/admin/admin-get-course";
+import type { AdminCourseWithChapters } from "@/types";
 import { ChapterCard, type Chapter } from "./ChapterCard";
 
 // ─── Main CourseStructure Component ──────────────────────────────────────────
