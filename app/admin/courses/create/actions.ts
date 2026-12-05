@@ -159,7 +159,7 @@ export async function CreateCourse(
     };
   }
 
-  updateTag(`courses-list:${session.user.id}`);
+  updateTag("admin-courses-list");
   updateTag("public-courses-list");
   updateTag(`public-course:${course.slug}`);
   updateTag("categories");

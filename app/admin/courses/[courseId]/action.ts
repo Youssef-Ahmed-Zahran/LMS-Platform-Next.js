@@ -90,7 +90,7 @@ export async function updateCourse(
 
   // updateTag: immediate cache invalidation inside Server Actions (read-your-own-writes)
   updateTag(`course:${courseId}`);
-  updateTag(`courses-list:${session.user.id}`);
+  updateTag("admin-courses-list");
   updateTag("public-courses-list");
   updateTag(`public-course:${existing.slug}`);
   updateTag(`public-course:${validation.data.slug}`);
@@ -121,7 +121,7 @@ export async function deleteCourse(courseId: string): Promise<ApiResponse<null>>
   }
 
   updateTag(`course:${courseId}`);
-  updateTag(`courses-list:${session.user.id}`);
+  updateTag("admin-courses-list");
   updateTag("public-courses-list");
   updateTag(`public-course:${existing.slug}`);
   updateTag("categories");
