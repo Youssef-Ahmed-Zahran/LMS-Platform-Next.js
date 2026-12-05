@@ -1,8 +1,14 @@
 # 🎓 Full-Stack LMS Platform
 
-A production-grade, full-stack **Learning Management System (LMS)** engineered with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Prisma 7 + Neon Serverless PostgreSQL**, **Better Auth**, **Arcjet Security**, **AWS S3 / Tigris Presigned Uploads**, and **Stripe**.
+A production-grade, full-stack **Learning Management System (LMS)** engineered with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Prisma 7 + Neon Serverless PostgreSQL**, **Better Auth**, **Arcjet Security**, **AWS S3 / Tigris (Presigned & Multipart Chunked Uploads)**, and **Stripe**.
 
-Built with a focus on **enterprise-grade security**, **zero-bottleneck media streaming/uploads**, **type-safe architecture**, and a **modern, interactive UI** powered by Tailwind CSS v4, Framer Motion, GSAP, Three.js, and Tiptap.
+Built with a focus on **enterprise-grade security**, **resilient large-video chunked streaming/uploads**, **type-safe architecture**, and a **modern, interactive UI** powered by Tailwind CSS v4, Framer Motion, GSAP, Three.js, and Tiptap.
+
+---
+
+## 🎬 Live Demo & Video Walkthrough
+
+> 🔗 **Production Demo & Walkthrough Video:** *Coming Soon — Link will be added here.*
 
 ---
 
@@ -17,7 +23,7 @@ Built with a focus on **enterprise-grade security**, **zero-bottleneck media str
 ### 🛠️ Instructor & Admin Studio
 - **Drag-and-Drop Curriculum Builder:** Reorder chapters and lessons effortlessly using `@dnd-kit` with optimistic UI updates.
 - **Rich Text Authoring:** Full-featured **Tiptap** editor for crafting formatted course and lesson descriptions.
-- **Direct-to-Cloud Video & Asset Uploads:** Drag-and-drop file uploads (`react-dropzone`) using **S3 Presigned URLs**—files stream directly from the browser to S3/Tigris without passing through the Next.js server.
+- **Direct-to-Cloud Media & Chunked Video Uploads:** Drag-and-drop uploads (`react-dropzone`) directly to S3/Tigris—zero Next.js server bandwidth bottleneck.
 - **Analytics & Management Dashboard:** Visualized enrollment and revenue metrics with **Recharts** and data tables powered by **TanStack Table**.
 
 ---
@@ -42,10 +48,15 @@ Security is enforced at multiple layers—from the edge proxy down to the databa
 
 ## 🎥 Video & Media Upload Pipeline
 
-1. **Client Request:** The instructor selects a video or thumbnail via `react-dropzone`.
-2. **Presigned URL Generation (`/api/s3/*`):** The Next.js API route authenticates the admin session and generates a short-lived **AWS S3 Presigned URL** via `@aws-sdk/s3-request-presigner`.
-3. **Direct Cloud Upload:** The browser uploads the file directly to **AWS S3 / Tigris**, eliminating server memory/bandwidth bottlenecks and supporting large video files.
-4. **Metadata Persistence:** Once uploaded, the object key is saved to **Neon PostgreSQL** via **Prisma**.
+### 🖼️ Images & Thumbnails (Presigned URLs)
+- Course thumbnails and static assets are uploaded directly from the browser to **AWS S3 / Tigris** using short-lived **Presigned URLs** (`/api/s3/upload`), keeping the Next.js server completely out of the binary data path.
+
+### 🎬 Course Videos (Chunked Multipart Upload)
+Large video files are handled via a resilient **S3 Multipart Chunked Upload** pipeline (`/api/s3/multipart/*`):
+1. **Initialize (`/api/s3/multipart/init`):** Authenticates the admin session, initiates a multipart upload with S3/Tigris, and returns a unique `uploadId` and object `key`.
+2. **Chunked Part Signing & Upload (`/api/s3/multipart/parts`):** Splits the video into chunks on the client, requests presigned URLs per `partNumber` + `uploadId`, and uploads each chunk directly to S3 with per-part `ETag` tracking.
+3. **Complete (`/api/s3/multipart/complete`):** Assembles all uploaded parts (`PartNumber` + `ETag`) into the final video object in S3 and persists the key to **Neon PostgreSQL** via **Prisma**.
+4. **Abort (`/api/s3/multipart/abort`):** Safely aborts and cleans up incomplete multipart uploads if cancelled or interrupted.
 
 ---
 
@@ -58,45 +69,11 @@ Security is enforced at multiple layers—from the edge proxy down to the databa
 | **Database & ORM** | Neon Serverless PostgreSQL, Prisma 7 (`@prisma/adapter-neon`) |
 | **Authentication** | Better Auth, Resend (Email OTP) |
 | **Security** | Arcjet (Bot Detection, Rate Limiting, Shield), Zod v4, `@t3-oss/env-nextjs` |
-| **Storage** | AWS S3 / Tigris (`@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner`) |
+| **Storage** | AWS S3 / Tigris (`@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner`, Multipart Uploads) |
 | **Payments** | Stripe Checkout & Webhooks |
 | **Rich Text & DnD** | Tiptap v3, `@dnd-kit` |
 | **Charts & Tables** | Recharts, TanStack React Table |
 | **Testing** | Vitest, React Testing Library, jsdom |
-
----
-
-## 🚀 Getting Started
-
-### 1. Clone & Install
-```bash
-git clone https://github.com/Youssef-Ahmed-Zahran/LMS-Platform-Next.js.git
-cd LMS-Platform-Next.js
-pnpm install
-```
-
-### 2. Configure Environment Variables
-Create a `.env` file in the root directory and configure your credentials:
-- `DATABASE_URL` (Neon PostgreSQL connection string)
-- `BETTER_AUTH_SECRET` & `BETTER_AUTH_URL`
-- `ARCJET_KEY`
-- `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `AWS_ENDPOINT_URL_S3`, `NEXT_PUBLIC_S3_BUCKET_NAME_IMAGES`
-- `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`
-- `RESEND_API_KEY`
-
-### 3. Database Setup & Run
-```bash
-pnpm prisma generate
-pnpm prisma db push
-pnpm dev
-```
-
-### 4. Useful Scripts
-```bash
-pnpm build       # Generate Prisma client & build for production
-pnpm lint        # Run ESLint
-pnpm test        # Run Vitest unit & integration tests
-```
 
 ---
 
