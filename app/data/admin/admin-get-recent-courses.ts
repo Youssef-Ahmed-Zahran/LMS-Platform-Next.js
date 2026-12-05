@@ -9,18 +9,15 @@ import { prisma } from "@/lib/db";
 import { getImageUrl } from "@/lib/get-image-url";
 
 // ── Cached DB + presigned-URL fetch ──────────────────────────────────────────
-// Shares the `courses-list:${userId}` tag with `adminGetCourses` so course
+// Shares the `admin-courses-list` tag with `adminGetCourses` so course
 // create/edit/delete actions invalidate both automatically.
-async function fetchRecentCoursesWithImages(
-  userId: string
-): Promise<AdminCourse[]> {
+async function fetchRecentCoursesWithImages(): Promise<AdminCourse[]> {
   "use cache";
-  cacheTag(`courses-list:${userId}`);
+  cacheTag("admin-courses-list");
   cacheLife("minutes");
 
   const { data: courses, error } = await tryCatch(
     prisma.course.findMany({
-      where: { userId },
       select: {
         id: true,
         title: true,
@@ -55,5 +52,5 @@ export async function adminGetRecentCourses(): Promise<AdminCourse[] | null> {
   const session = await getCachedAdminSession();
   if (!session) return null;
 
-  return fetchRecentCoursesWithImages(session.user.id);
+  return fetchRecentCoursesWithImages();
 }

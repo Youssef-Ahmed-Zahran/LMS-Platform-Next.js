@@ -21,9 +21,8 @@ import type { AdminCourse } from "@/types";
 
 // ── Cached DB + presigned-URL fetch ──────────────────────────────────────────
 // Runs filtering, sorting, counting, and pagination directly in PostgreSQL.
-// Invalidated by updateTag(`courses-list:${userId}`) from Server Actions.
+// Invalidated by updateTag("admin-courses-list") from Server Actions.
 async function fetchAdminCoursesPage(
-  userId: string,
   q: string,
   category: string,
   level: string,
@@ -33,14 +32,14 @@ async function fetchAdminCoursesPage(
   pageSize: number
 ): Promise<PaginatedCoursesResult<AdminCourse>> {
   "use cache";
-  cacheTag(`courses-list:${userId}`);
+  cacheTag("admin-courses-list");
   cacheLife("minutes");
 
-  const where = buildCourseWhere({ userId, q, category, level, status });
+  const where = buildCourseWhere({ q, category, level, status });
   const orderBy = buildCourseOrderBy(sort);
 
   const [catalogCountRes, filteredCountRes] = await Promise.all([
-    tryCatch(prisma.course.count({ where: { userId } })),
+    tryCatch(prisma.course.count()),
     tryCatch(prisma.course.count({ where })),
   ]);
 
@@ -113,7 +112,6 @@ export async function adminGetCourses(
   if (!session) return null;
 
   return fetchAdminCoursesPage(
-    session.user.id,
     filters.q,
     filters.category,
     filters.level,

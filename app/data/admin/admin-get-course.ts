@@ -7,12 +7,11 @@ import { cacheTag, cacheLife } from "next/cache";
 import type { AdminCourseWithChapters } from "@/types";
 
 // ── Cached DB + presigned-URL fetch ──────────────────────────────────────────
-// Runs on the server and caches per (courseId, userId) pair.
+// Runs on the server and caches per courseId.
 // Invalidated by updateTag(`course:${courseId}`) from Server Actions.
 // cacheLife "minutes" profile: revalidate=60s, expire=3600s — safe for presigned URLs (1-hour expiry).
 async function fetchCourseWithImage(
-  courseId: string,
-  userId: string
+  courseId: string
 ): Promise<AdminCourseWithChapters | null> {
   "use cache";
   cacheTag(`course:${courseId}`);
@@ -20,7 +19,7 @@ async function fetchCourseWithImage(
 
   const { data: course, error } = await tryCatch(
     prisma.course.findUnique({
-      where: { id: courseId, userId },
+      where: { id: courseId },
       select: {
         id: true,
         title: true,
@@ -87,5 +86,5 @@ export async function adminGetCourse(
   const session = await getCachedAdminSession();
   if (!session) return null;
 
-  return fetchCourseWithImage(courseId, session.user.id);
+  return fetchCourseWithImage(courseId);
 }
