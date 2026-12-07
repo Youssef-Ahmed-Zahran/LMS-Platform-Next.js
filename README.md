@@ -1,92 +1,262 @@
+
 # 🎓 Full-Stack LMS Platform
 
-A full-stack **Learning Management System (LMS)** built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, and **Prisma 7**, featuring direct-to-cloud media uploads, **S3 Multipart Uploads**, multi-layer security, and integrated **Stripe** payment processing.
+A production-ready, full-stack **Learning Management System (LMS)** built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, and **Prisma 7**.
+
+The platform provides a complete online learning experience, allowing students to discover courses, enroll through secure payments, watch lessons, and track their learning progress. Instructors and administrators can manage courses, organize chapters and lessons, upload large video files directly to cloud storage, and monitor platform analytics.
+
+The system combines modern UI architecture, secure authentication, multi-layer protection, cloud-based media storage, resilient multipart video uploads, and integrated Stripe payments.
 
 ---
 
 ## 🎬 Live Demo & Video Walkthrough
 
-> 🔗 **Live Production Demo:** [https://lms-platform-next-js.vercel.app/](https://lms-platform-next-js.vercel.app/)
+Explore the live application and watch the complete project walkthrough.
 
-<!-- Add a short video walkthrough or GIF demonstrating the multipart video upload pipeline here -->
+- 🌐 **Live Production Demo:** [LMS Platform](https://lms-platform-next-js.vercel.app/)
+- 🎥 **Full Project Walkthrough:** [Watch on Google Drive](https://drive.google.com/file/d/17VCkMHspOIZm7SI0Z74wJ3Bal43jx5pT/view?usp=drive_link)
 
----
+### What the Walkthrough Covers
 
-## 📸 Screenshots & UI Preview
+The project walkthrough demonstrates the platform's main functionality and user experience, including:
 
-<!-- Replace with actual screenshots of your application -->
-- **Landing Page**
-- **Student Course Page**
-- **Instructor Dashboard**
-- **Course Curriculum Builder**
-- **Video Upload Interface**
-- **Analytics Dashboard**
+- **Student Experience:** Browsing courses, exploring course details, enrolling, accessing lessons, and tracking learning progress.
+- **Instructor & Admin Dashboard:** Managing courses, chapters, lessons, and course content.
+- **Curriculum Management:** Creating and organizing chapters and lessons with drag-and-drop functionality.
+- **Rich Text Editing:** Creating formatted course and lesson descriptions using Tiptap.
+- **Media Management:** Uploading course thumbnails and large video files directly to cloud storage.
+- **Advanced Video Upload Pipeline:** Multipart uploads, dynamic chunk sizing, parallel transfers, and upload progress tracking.
+- **Authentication & Security:** Email OTP, GitHub OAuth, role-based access control, and Arcjet protection.
+- **Payment Processing:** Stripe Checkout integration and webhook-based payment verification.
 
 ---
 
 ## ✨ Key Features
 
 ### 👨‍🎓 Student Experience
-- **Course Discovery & Filtering:** Browse published courses by category, search, and view rich course landing pages.
-- **Interactive Video Player & Progress Tracking:** Stream course lessons smoothly, mark lessons as completed, and track overall course progress.
-- **Secure Enrollment & Checkout:** Seamless **Stripe Checkout** integration with webhook-verified enrollment fulfillment.
-- **Celebratory UX:** Confetti feedback on lesson/course completion (`canvas-confetti`) and responsive dark/light theme support (`next-themes`).
 
-### 🛠️ Instructor & Admin Studio
-- **UI Architecture:** Modern, accessible UI components built with **shadcn/ui** and **Base UI**, responsive layouts styled with **Tailwind CSS v4**, interactive animations powered by **Framer Motion** and **GSAP**, and 3D experiences using **Three.js** and **React Three Fiber**.
-- **Drag-and-Drop Curriculum Builder:** Reorder chapters and lessons effortlessly using `@dnd-kit` with optimistic UI updates.
-- **Rich Text Authoring:** Full-featured **Tiptap** editor for crafting formatted course and lesson descriptions.
-- **Direct-to-Cloud Media & Chunked Video Uploads:** Drag-and-drop uploads (`react-dropzone`) directly to **AWS S3 / Tigris**—video file bytes bypass the Next.js server, while upload initialization and part signing are handled by Next.js API routes.
-- **Analytics & Management Dashboard:** Visualized enrollment and revenue metrics with **Recharts** and data tables powered by **TanStack Table**.
+- **Course Discovery:** Browse published courses with category filtering, search, and detailed course landing pages.
+- **Course Details:** Explore course descriptions, curriculum, chapters, lessons, and relevant course information.
+- **Secure Enrollment:** Purchase courses through Stripe Checkout with server-side payment verification.
+- **Interactive Learning:** Access course lessons through an integrated video learning experience.
+- **Progress Tracking:** Mark lessons as completed and monitor overall course completion.
+- **Student Profile:** Manage profile information and personal learning activity.
+- **Celebratory Interactions:** Confetti animations using `canvas-confetti` when completing lessons or courses.
+- **Responsive Theme:** Dark and light mode support using `next-themes`.
+
+### 🛠️ Instructor & Admin Dashboard
+
+- **Course Management:** Create, edit, preview, publish, and manage courses.
+- **Chapter & Lesson Management:** Build structured course curricula with chapters and individual lessons.
+- **Drag-and-Drop Organization:** Reorder chapters and lessons using `@dnd-kit` with optimistic UI updates.
+- **Rich Text Editor:** Create formatted course and lesson descriptions using Tiptap v3.
+- **Media Uploads:** Upload course thumbnails and large video files directly to AWS S3 / Tigris.
+- **Analytics Dashboard:** Visualize enrollment and revenue metrics using Recharts.
+- **Data Tables:** Manage platform data with TanStack React Table.
+- **Reusable UI Architecture:** Modern components built with shadcn/ui and Base UI.
+- **Responsive Interfaces:** Tailwind CSS v4 layouts with interactive animations powered by Framer Motion and GSAP.
+
+### 🎨 Modern UI & Interactive Experiences
+
+- **shadcn/ui + Base UI:** Accessible and reusable interface components.
+- **Tailwind CSS v4:** Utility-first responsive styling.
+- **Framer Motion & GSAP:** Smooth animations and interactive transitions.
+- **Three.js & React Three Fiber:** 3D visual experiences.
+- **Lucide Icons:** Consistent iconography across the application.
+- **Responsive Design:** Interfaces optimized for desktop, tablet, and mobile screens.
 
 ---
 
-## 🛡️ System Architecture & Security
+## 🎥 Advanced Video & Media Upload Architecture
 
-Security is enforced at multiple layers—from the edge proxy down to the database:
+One of the core engineering challenges in this project is handling large course videos efficiently without routing the actual file data through the Next.js server.
 
-- **Edge Bot & Attack Protection (`proxy.ts` + Arcjet):**
-  - Requests routed through `proxy.ts` are inspected by **Arcjet** (`detectBot` in `LIVE` mode + `isSpoofedBot` inspection) before reaching routing or auth logic.
-  - Allows legitimate search engines, uptime monitors, link previews, and Stripe webhooks while blocking malicious bots and spoofed traffic with `403 Forbidden`.
-- **Authentication & RBAC (Better Auth + Resend):**
-  - Powered by **Better Auth** with Email OTP (`input-otp` + **Resend**) and GitHub OAuth support.
-  - Optimistic session cookie gating at the proxy level for `/admin` routes, backed by strict server-side session and role verification.
-- **Type-Safe Environment & Input Validation:**
-  - Runtime environment validation via `@t3-oss/env-nextjs` and **Zod v4**—the app fails fast if any required secret or key is missing.
-  - All form inputs and API payloads are validated with **React Hook Form** + **Zod**.
-- **Payment Integrity:**
-  - **Stripe** webhook signature verification ensures enrollments are only granted after confirmed payment events.
+The platform implements direct-to-cloud uploads using **AWS S3-compatible storage (Tigris)**, Presigned URLs, and S3 Multipart Uploads.
+
+### 🖼️ Image & Thumbnail Uploads
+
+Course thumbnails and other media assets are uploaded directly from the browser to cloud storage.
+
+- Uses short-lived **Presigned URLs** generated by Next.js API routes.
+- Uploads file bytes directly from the browser to AWS S3 / Tigris.
+- Keeps large binary payloads away from the application server.
+- Uses UUID-based object keys to prevent filename collisions.
+- Separates upload authorization from actual file transfer.
+
+### 🎬 Large Video Uploads (S3 Multipart Upload)
+
+The platform supports video uploads of up to **5GB** through a multipart upload pipeline.
+
+**Key Capabilities:**
+
+- Dynamic chunk sizing based on the selected file size.
+- Parallel chunk uploads with controlled concurrency.
+- Direct browser-to-cloud data transfer.
+- Individual Presigned URLs for each multipart chunk.
+- Per-part `ETag` tracking.
+- Upload progress monitoring.
+- Upload speed and estimated remaining time.
+- Upload cancellation and cleanup.
+- Final video assembly and database persistence.
+
+### Multipart Upload Lifecycle
+
+**1. Initialize Upload**
+
+`POST /api/s3/multipart/init`
+
+- Authenticates the admin session.
+- Initiates a multipart upload with S3 / Tigris.
+- Generates a unique `uploadId`.
+- Creates a UUID-scoped object key.
+- Returns the upload information to the client.
+
+**2. Request Part URLs & Upload Chunks**
+
+`POST /api/s3/multipart/parts`
+
+- Splits the selected video into smaller chunks on the client.
+- Requests Presigned URLs for individual parts.
+- Uploads each chunk directly to cloud storage.
+- Tracks each part's `PartNumber` and `ETag`.
+- Supports concurrent uploads for improved transfer performance.
+
+**3. Complete Multipart Upload**
+
+`POST /api/s3/multipart/complete`
+
+- Sends the uploaded parts' `PartNumber` and `ETag` values to the server.
+- Completes the multipart upload.
+- Assembles the individual chunks into the final video object.
+- Persists the resulting storage key in Neon PostgreSQL through Prisma.
+
+**4. Abort Multipart Upload**
+
+`POST /api/s3/multipart/abort`
+
+- Cancels an incomplete multipart upload.
+- Requests cleanup of uploaded parts.
+- Prevents abandoned multipart sessions from remaining active unnecessarily.
+
+### Why Direct-to-Cloud Uploads?
+
+Instead of sending large video files through the Next.js application server, the browser communicates directly with cloud storage using temporary Presigned URLs.
+
+This architecture:
+
+- Reduces application server bandwidth consumption.
+- Avoids unnecessary server-side file buffering.
+- Improves scalability for large media files.
+- Supports parallel chunk transfers.
+- Provides better control over upload progress and cancellation.
 
 ---
 
-## 🎥 Video & Media Upload Pipeline
+## 🏗️ System Architecture & Security
 
-### 🖼️ Images & Thumbnails (Presigned URLs)
-- Course thumbnails and static assets are uploaded directly from the browser to **AWS S3 / Tigris** using short-lived **Presigned URLs** (`/api/s3/upload`), keeping the Next.js server out of the binary data path.
-- Every uploaded asset is assigned a unique **UUID-based object key** to prevent filename collisions and ensure clean bucket organization.
+Security is implemented across multiple layers, covering request inspection, authentication, authorization, validation, storage, and payment processing.
 
-### 🎬 Course Videos (Chunked Multipart Upload)
-Large video files are handled via a resilient **S3 Multipart Chunked Upload** pipeline (`/api/s3/multipart/*`):
+### 🛡️ 1. Edge Protection & Bot Detection
 
-- **Maximum supported video size:** Up to **5GB**.
-- **Dynamic chunk sizing:** Chunk sizes scale dynamically based on the file size.
-- **Direct browser-to-cloud transfer:** Video file bytes are uploaded directly from the browser to S3/Tigris, while Next.js API routes handle session authentication, upload initialization, and per-part presigned URL signing.
-- **Per-part `ETag` tracking:** Each uploaded chunk records its `ETag` and `PartNumber` for reliable assembly.
-- **Lifecycle management:**
-  1. **Initialize (`/api/s3/multipart/init`):** Authenticates the admin session, initiates a multipart upload with S3/Tigris, and returns a unique `uploadId` and UUID-scoped object `key`.
-  2. **Chunked Part Signing & Upload (`/api/s3/multipart/parts`):** Splits the video into chunks on the client, requests presigned URLs per `partNumber` + `uploadId`, and uploads each chunk directly to S3 with per-part `ETag` tracking.
-  3. **Complete (`/api/s3/multipart/complete`):** Assembles all uploaded parts (`PartNumber` + `ETag`) into the final video object in S3 and persists the key to **Neon PostgreSQL** via **Prisma**.
-  4. **Abort (`/api/s3/multipart/abort`):** Safely aborts and cleans up incomplete multipart uploads if cancelled or interrupted.
+**Technologies:** `proxy.ts`, Arcjet
+
+- Uses Next.js `proxy.ts` to inspect incoming requests.
+- Integrates Arcjet bot detection in LIVE mode.
+- Uses `detectBot` and `isSpoofedBot` inspection.
+- Allows legitimate search engines, uptime monitors, link previews, and Stripe webhook traffic according to configured rules.
+- Blocks malicious bot traffic and spoofed requests with `403 Forbidden`.
+
+### 🔐 2. Authentication & Authorization
+
+**Technologies:** Better Auth, Resend, GitHub OAuth
+
+- Email OTP authentication using Better Auth and Resend.
+- GitHub OAuth authentication.
+- Session-based authentication.
+- Role-based access control (RBAC).
+- Proxy-level session cookie checks for protected `/admin` routes.
+- Strict server-side session and role verification before privileged operations.
+
+### 🧩 3. Input Validation & Type Safety
+
+**Technologies:** Zod v4, React Hook Form, `@t3-oss/env-nextjs`
+
+- Validates environment variables at runtime.
+- Uses Zod schemas for form and API payload validation.
+- Integrates React Hook Form for form state management.
+- Ensures required environment variables and secrets are available.
+- Provides consistent validation across application boundaries.
+
+### 💳 4. Payment Security
+
+**Technology:** Stripe Checkout & Webhooks
+
+- Integrates Stripe Checkout for course purchases.
+- Verifies webhook signatures on the server.
+- Processes confirmed payment events.
+- Grants course enrollment only after successful payment verification.
+- Prevents relying exclusively on client-side payment success redirects.
+
+### ☁️ 5. Cloud Storage Security
+
+**Technologies:** AWS S3, Tigris, Presigned URLs
+
+- Uses temporary Presigned URLs for direct uploads.
+- Keeps storage credentials on the server.
+- Validates authenticated access to upload-related API routes.
+- Uses unique object keys for uploaded assets.
+- Separates storage operations from client-side file transfer.
+
+---
+
+## 💳 Payment Integration
+
+The platform uses **Stripe Checkout** to provide secure course purchasing and enrollment.
+
+### Payment Flow
+
+1. A student selects a course and initiates checkout.
+2. The server validates the purchase request.
+3. A Stripe Checkout session is created.
+4. The student completes payment through Stripe.
+5. Stripe sends a webhook event to the application.
+6. The server verifies the webhook signature.
+7. The application processes the confirmed payment and creates the corresponding enrollment.
+
+**Important:** Enrollment fulfillment is based on verified server-side payment events rather than trusting the client-side redirect.
 
 ---
 
 ## 🧪 Testing & Quality Assurance
 
-The project uses **Vitest**, **React Testing Library**, and **jsdom** for fast unit and component testing:
+The project uses **Vitest**, **React Testing Library**, and **jsdom** for unit and component testing.
 
-- **Schema Validation Tests:** Verifies Zod v4 course and lesson schemas (`schemas/__tests__/course.test.ts`).
-- **Business Logic Tests:** Tests course filtering and query utilities (`lib/__tests__/course-filters.test.ts`).
-- **Component Tests:** Tests interactive UI components such as profile forms (`app/profile/_components/__tests__/ProfileForm.test.tsx`).
+### Testing Coverage
+
+- **Schema Validation Tests:** Verify course and lesson validation schemas using Zod v4.
+- **Business Logic Tests:** Test course filtering and query utilities.
+- **Component Tests:** Test interactive UI components, including profile forms.
+- **User-Centered Testing:** Focus on component behavior and user interactions.
+
+### Example Test Files
+
+```text
+schemas/
+└── __tests__/
+    └── course.test.ts
+
+lib/
+└── __tests__/
+    └── course-filters.test.ts
+
+app/
+└── profile/
+    └── _components/
+        └── __tests__/
+            └── ProfileForm.test.tsx
+```
+
+### Running Tests
 
 ```bash
 # Run all tests
@@ -101,36 +271,154 @@ pnpm test:watch
 ## 🧰 Technology Stack
 
 | Layer | Technologies |
-| :--- | :--- |
-| **Framework** | Next.js 16.4 (App Router), React 19.3, TypeScript 5 |
-| **Styling & UI** | Tailwind CSS v4, shadcn/ui, Base UI, Framer Motion, GSAP, Three.js / React Three Fiber |
-| **Database & ORM** | Neon Serverless PostgreSQL, Prisma 7 (`@prisma/adapter-neon`) |
-| **Authentication** | Better Auth, Resend (Email OTP) |
-| **Security** | Arcjet (Bot Detection, Rate Limiting, Shield), Zod v4, `@t3-oss/env-nextjs` |
-| **Storage** | AWS S3 / Tigris (`@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner`, Multipart Uploads) |
-| **Payments** | Stripe Checkout & Webhooks |
-| **Rich Text & DnD** | Tiptap v3, `@dnd-kit` |
-| **Charts & Tables** | Recharts, TanStack React Table |
+|---|---|
+| **Framework** | Next.js 16.4 (App Router) |
+| **Frontend** | React 19.3, TypeScript 5 |
+| **Styling** | Tailwind CSS v4 |
+| **UI Components** | shadcn/ui, Base UI, Lucide |
+| **Animations & 3D** | Framer Motion, GSAP, Three.js, React Three Fiber |
+| **Database** | Neon Serverless PostgreSQL |
+| **ORM** | Prisma 7, `@prisma/adapter-neon` |
+| **Authentication** | Better Auth, Resend, GitHub OAuth |
+| **Validation** | Zod v4, React Hook Form |
+| **Security** | Arcjet, `@t3-oss/env-nextjs` |
+| **Cloud Storage** | AWS S3 / Tigris |
+| **Upload Architecture** | Presigned URLs, S3 Multipart Uploads |
+| **Payments** | Stripe Checkout, Stripe Webhooks |
+| **Rich Text Editor** | Tiptap v3 |
+| **Drag & Drop** | `@dnd-kit` |
+| **Charts** | Recharts |
+| **Data Tables** | TanStack React Table |
 | **Testing** | Vitest, React Testing Library, jsdom |
+| **Deployment** | Vercel |
 
 ---
+
 ## 📁 Project Structure
 
 ```text
-├── app/                # Next.js App Router pages, layouts, and API routes
-│   ├── admin/          # Instructor & admin studio routes
-│   ├── api/            # API endpoints (auth, S3 presigned/multipart, Stripe webhooks)
-│   └── profile/        # Student profile & settings
-├── components/         # Reusable UI components (shadcn/ui, Base UI, custom)
-├── lib/                # Core utilities, env validation, Prisma client, S3 helpers
-├── prisma/             # Prisma schema and database migrations
-├── schemas/            # Zod v4 validation schemas
-└── proxy.ts            # Edge proxy for Arcjet protection and route gating
+├── app/
+│   ├── admin/                  # Instructor & admin dashboard
+│   ├── api/
+│   │   ├── auth/               # Authentication endpoints
+│   │   ├── s3/                 # Presigned and multipart upload APIs
+│   │   └── ...                 # Other API routes and Stripe webhooks
+│   ├── profile/                # Student profile and settings
+│   └── ...                     # Public pages and course routes
+│
+├── components/                 # Reusable UI components
+│
+├── lib/
+│   ├── prisma/                 # Database client and helpers
+│   ├── s3/                     # Cloud storage utilities
+│   └── ...                     # Shared application utilities
+│
+├── prisma/                     # Prisma schema and migrations
+│
+├── schemas/                    # Zod validation schemas
+│   └── __tests__/              # Schema tests
+│
+├── public/                     # Static assets
+│
+├── proxy.ts                    # Request protection and route gating
+│
+└── ...                         # Configuration and project files
 ```
 
 ---
 
-## 👨‍💻 Author & License
+## ⚙️ Getting Started
 
-**Youssef Ahmed Zahran**  
-GitHub: [@Youssef-Ahmed-Zahran](https://github.com/Youssef-Ahmed-Zahran)
+### Prerequisites
+
+Make sure you have the following installed:
+
+- Node.js
+- pnpm
+- PostgreSQL database (Neon recommended)
+- AWS S3-compatible storage credentials (AWS S3 / Tigris)
+- Stripe account for payment integration
+- Resend API key for email OTP authentication
+
+### Installation
+
+**1. Clone the repository**
+
+```bash
+git clone https://github.com/Youssef-Ahmed-Zahran/LMS-Platform-Next.js.git
+
+cd LMS-Platform-Next.js
+```
+
+**2. Install dependencies**
+
+```bash
+pnpm install
+```
+
+**3. Configure environment variables**
+
+Create a `.env` file in the project root and configure the required environment variables based on the project's environment validation schema.
+
+The configuration includes:
+
+- Database connection URL.
+- Better Auth secret and URL.
+- Resend API key.
+- GitHub OAuth credentials.
+- AWS S3 / Tigris credentials.
+- Stripe API keys and webhook secret.
+- Arcjet API key.
+- Other application-specific environment variables.
+
+**4. Generate Prisma Client**
+
+```bash
+pnpm prisma generate
+```
+
+**5. Run database migrations**
+
+```bash
+pnpm prisma migrate deploy
+```
+
+For local development, use:
+
+```bash
+pnpm prisma migrate dev
+```
+
+**6. Start the development server**
+
+```bash
+pnpm dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) to access the application.
+
+---
+
+## 🚀 Deployment
+
+The application is deployed on **Vercel**.
+
+Production deployment requires configuring the environment variables, database connection, authentication providers, cloud storage credentials, Stripe webhook endpoint, and Arcjet configuration.
+
+**Live Application:** [https://lms-platform-next-js.vercel.app/](https://lms-platform-next-js.vercel.app/)
+
+---
+
+## 👨‍💻 Author
+
+**Youssef Ahmed Zahran**
+
+Full-Stack Developer | React, Next.js, Node.js
+
+- **GitHub:** [@Youssef-Ahmed-Zahran](https://github.com/Youssef-Ahmed-Zahran)
+
+---
+
+## 📄 License
+
+This project is available for educational and portfolio demonstration purposes. Please check the repository for licensing details.
