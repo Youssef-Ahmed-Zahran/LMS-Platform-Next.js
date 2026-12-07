@@ -8,7 +8,7 @@ Built with a focus on **enterprise-grade security**, **resilient large-video chu
 
 ## 🎬 Live Demo & Video Walkthrough
 
-> 🔗 **Production Demo & Walkthrough Video:** *Coming Soon — Link will be added here.*
+> 🔗 **Live Production Demo:** [https://lms-platform-next-js.vercel.app/](https://lms-platform-next-js.vercel.app/)
 
 ---
 
@@ -50,13 +50,32 @@ Security is enforced at multiple layers—from the edge proxy down to the databa
 
 ### 🖼️ Images & Thumbnails (Presigned URLs)
 - Course thumbnails and static assets are uploaded directly from the browser to **AWS S3 / Tigris** using short-lived **Presigned URLs** (`/api/s3/upload`), keeping the Next.js server completely out of the binary data path.
+- Every uploaded asset is assigned a unique **UUID-based object key** to prevent filename collisions and ensure clean bucket organization.
 
 ### 🎬 Course Videos (Chunked Multipart Upload)
 Large video files are handled via a resilient **S3 Multipart Chunked Upload** pipeline (`/api/s3/multipart/*`):
-1. **Initialize (`/api/s3/multipart/init`):** Authenticates the admin session, initiates a multipart upload with S3/Tigris, and returns a unique `uploadId` and object `key`.
+1. **Initialize (`/api/s3/multipart/init`):** Authenticates the admin session, initiates a multipart upload with S3/Tigris, and returns a unique `uploadId` and UUID-scoped object `key`.
 2. **Chunked Part Signing & Upload (`/api/s3/multipart/parts`):** Splits the video into chunks on the client, requests presigned URLs per `partNumber` + `uploadId`, and uploads each chunk directly to S3 with per-part `ETag` tracking.
 3. **Complete (`/api/s3/multipart/complete`):** Assembles all uploaded parts (`PartNumber` + `ETag`) into the final video object in S3 and persists the key to **Neon PostgreSQL** via **Prisma**.
 4. **Abort (`/api/s3/multipart/abort`):** Safely aborts and cleans up incomplete multipart uploads if cancelled or interrupted.
+
+---
+
+## 🧪 Testing & Quality Assurance
+
+The project uses **Vitest**, **React Testing Library**, and **jsdom** for fast unit and component testing:
+
+- **Schema Validation Tests:** Verifies Zod v4 course and lesson schemas (`schemas/__tests__/course.test.ts`).
+- **Business Logic Tests:** Tests course filtering and query utilities (`lib/__tests__/course-filters.test.ts`).
+- **Component Tests:** Tests interactive UI components such as profile forms (`app/profile/_components/__tests__/ProfileForm.test.tsx`).
+
+```bash
+# Run all tests once
+pnpm test
+
+# Run tests in watch mode
+pnpm test:watch
+```
 
 ---
 
